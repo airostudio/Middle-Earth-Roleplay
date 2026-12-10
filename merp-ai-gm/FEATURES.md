@@ -1,0 +1,61 @@
+# Feature Checklist
+
+Every feature starts as `status: failing`. A coding agent changes it to `status: passing` (and ticks
+the box) **only** after a test that exercises it passes under `npm run check`. UI features also need
+the built app to launch and render the feature. Do not delete or reword features to make them pass;
+add a note beneath one instead. See CLAUDE.md, "Session protocol".
+
+Line format: `- [ ] ID · Feature — acceptance check — status: failing`
+
+## ENGINE (`/engine`)
+
+- [ ] ENG-01 · d100 roll with cryptographic randomness — integer 1–100 from an injected crypto-backed `RandomSource` (`crypto.getRandomValues`, unbiased); a seeded source reproduces sequences in tests — status: failing
+- [ ] ENG-02 · Open-ended d100 roll — high/low open-ended rerolls per MERP 2nd Ed. rules (ranges verified against the rulebook), with each sub-roll in the audit record — status: failing
+- [ ] ENG-03 · Roll audit record — every roll returns an immutable record (id, purpose, raw rolls, modifiers, total) that serializes and deserializes losslessly — status: failing
+- [ ] ENG-04 · Attack table lookup (AT-1 through AT-9) — given table ID, adjusted roll and armor type, returns the exact cell (hits + critical severity/type) from `/data` JSON — status: failing
+- [ ] ENG-05 · Critical table lookup (CT-1 through CT-11) — given table ID, severity and roll, returns the exact result row (text, extra hits, stun, bleed, penalties, death/incapacitation flags) — status: failing
+- [ ] ENG-06 · Fumble table lookup (FT-1 through FT-4) — given table ID and roll, returns the exact fumble result row — status: failing
+- [ ] ENG-07 · Combat resolution: roll + OB - DB → table → hits + critical — pure function of (roll, OB, DB, attack table, armor type) that returns total, hits, critical and fumble check, with an audit trail — status: failing
+- [ ] ENG-08 · Spell list learning (rank × 20% chance) — chance = ranks × 20% (capped per rules); success decided from an injected roll — status: failing
+- [ ] ENG-09 · Power point tracking and spell casting — casting deducts PP, refuses when PP is short, applies spell failure/resistance rolls per rules — status: failing
+- [ ] ENG-10 · Static maneuver resolution — roll + modifiers → result band from the static maneuver table — status: failing
+- [ ] ENG-11 · Moving maneuver resolution — roll + difficulty + modifiers → result from the moving maneuver table — status: failing
+- [ ] ENG-12 · Experience point calculation (combat, maneuver, spell, idea, travel, misc) — each category computed per MERP rules; total equals the sum of categories — status: failing
+- [ ] ENG-13 · Level advancement (10,000 EP for level 1, 20,000 for level 2, etc.) — EP → level function and level → EP threshold function are consistent and round-trip — status: failing
+- [ ] ENG-14 · Character stat bonus lookup (BT-1) — stat value → bonus from BT-1 for every row, boundary values included — status: failing
+- [ ] ENG-15 · Table data validation — loading any `/data` table validates its shape with a type guard and rejects malformed JSON with a descriptive error — status: failing
+
+## GM CONTROLLER (`/gm-controller`)
+
+- [ ] GM-01 · Personality vector schema (6 traits, 0.0–1.0) — Strictness, Patience, Humor, Lethality, Improvisation, Fairness; the validator rejects missing traits and values outside [0, 1] — status: failing
+- [ ] GM-02 · Preset: Hardnosed Rules-Lawyer (Strictness 0.95, Patience 0.3, Humor 0.1, Lethality 0.9, Improvisation 0.2, Fairness 0.95) — preset exported with exactly these values and passes GM-01 validation — status: failing
+- [ ] GM-03 · Preset: Jovial Physics-Bender (Strictness 0.2, Patience 0.8, Humor 0.9, Lethality 0.3, Improvisation 0.9, Fairness 0.5) — preset exported with exactly these values and passes GM-01 validation — status: failing
+- [ ] GM-04 · Preset: Matter-of-Fact Chronicler (Strictness 0.7, Patience 0.6, Humor 0.2, Lethality 0.6, Improvisation 0.4, Fairness 0.8) — preset exported with exactly these values and passes GM-01 validation — status: failing
+- [ ] GM-05 · Controller function: takes engine result + personality → returns narration directive — pure and deterministic; the directive carries tone, verbosity and roll-visibility fields derived from the traits — status: failing
+- [ ] GM-06 · Lethality override: if Lethality < 0.4 and result is "death", return nearest "incapacitated" result instead — emits a separate `outcomeAdjustment` and leaves the original engine result intact and logged (see CLAUDE.md) — status: failing
+- [ ] GM-07 · Fairness flag: if Fairness > 0.8, log all dice rolls visibly to player — directive marks every roll visible when Fairness > 0.8; at ≤ 0.8 rolls stay in the audit trail but may be hidden — status: failing
+- [ ] GM-08 · Engine-result immutability guard — a test passes deep-frozen engine results through every controller path and asserts no mutation or thrown write — status: failing
+- [ ] GM-09 · Narration prompt builder — turns a directive + engine result into an LLM prompt; the engine numbers appear verbatim and the prompt forbids changing outcomes — status: failing
+
+## UI (`/ui`)
+
+- [ ] UI-01 · Character sheet (digitized MERP record sheet) — renders stats, bonuses (from BT-1), skills, OB/DB, hits, PP and EP/level for a loaded character — status: failing
+- [ ] UI-02 · Combat log with expandable roll details — each entry expands to show its roll audit record (raw roll, modifiers, table, row) — status: failing
+- [ ] UI-03 · Dice roller panel with animation + audit trail — the animation shows the engine's roll (the UI never generates numbers); the audit list persists for the session — status: failing
+- [ ] UI-04 · GM personality preset selector — choose any of the 3 presets or adjust the 6 sliders; the chosen vector reaches the controller — status: failing
+- [ ] UI-05 · Narration panel (separate from mechanical log) — GM narration renders in its own panel, never merged into the combat log — status: failing
+
+## DATA (`/data`)
+
+- [ ] DATA-01 · Attack tables AT-1 through AT-9 (JSON) — all 9 tables present, every cell transcribed with a source citation, passes ENG-15 validation — status: failing
+- [ ] DATA-02 · Critical tables CT-1 through CT-11 (JSON) — all 11 tables present with source citations, passes ENG-15 validation — status: failing
+- [ ] DATA-03 · Fumble tables FT-1 through FT-4 (JSON) — all 4 tables present with source citations, passes ENG-15 validation — status: failing
+- [ ] DATA-04 · Stat bonus table BT-1 (JSON) — full table with source citation, passes ENG-15 validation — status: failing
+- [ ] DATA-05 · Spell lists (Open Essence, Open Channeling, Mage, Animist, Ranger, Bard) (JSON) — each list's spells by level with PP cost and effect fields, source-cited — status: failing
+- [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
+
+## PLATFORM (`/electron`, persistence)
+
+- [ ] PLAT-01 · Typed IPC bridge for engine actions — the renderer calls engine actions via `window.merp` with typed request/response objects; no raw `ipcRenderer` exposed — status: failing
+- [ ] PLAT-02 · SQLite campaign save/load — saves and loads characters, GM settings and the roll audit log to `/campaigns/*.sqlite` via `node:sqlite`; a round-trip test restores identical state — status: failing
+- [ ] PLAT-03 · Schema migrations — a versioned migration runner upgrades older campaign files without data loss — status: failing

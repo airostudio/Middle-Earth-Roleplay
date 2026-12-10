@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "dist-electron",
+    "sourceMap": true
+  },
+  "include": ["electron", "engine", "gm-controller"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx"]
+}

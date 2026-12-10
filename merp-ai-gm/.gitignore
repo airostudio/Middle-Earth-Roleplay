@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+*.log
+.DS_Store
+# Saved game state is local user data; keep the folder, not the saves.
+campaigns/*
+!campaigns/.gitkeep
+!campaigns/README.md
