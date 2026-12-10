@@ -1,12 +1,80 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import type { IncomingMessage } from 'node:http';
 
-// The renderer (React UI) lives in ./ui and is served/bundled by Vite.
-// Electron main/preload are compiled separately by tsc (tsconfig.electron.json).
+const apiDir = fileURLToPath(new URL('./api', import.meta.url));
+
+type WebHandler = (request: Request) => Response | Promise<Response>;
+
+async function readBody(req: IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+  return Buffer.concat(chunks);
+}
+
+/**
+ * Dev-only: serves /api/<name> from api/<name>.ts with the same Web-standard
+ * handler signature Vercel uses (export function GET/POST(request: Request): Response),
+ * so `npm run dev` works without the Vercel CLI. Production routing is done by Vercel.
+ */
+function vercelApiDev(): Plugin {
+  return {
+    name: 'merp-vercel-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = new URL(req.url ?? '/', 'http://localhost');
+        if (!url.pathname.startsWith('/api/')) {
+          next();
+          return;
+        }
+        const name = url.pathname.slice('/api/'.length);
+        const method = (req.method ?? 'GET').toUpperCase();
+        void (async () => {
+          try {
+            const file = path.join(apiDir, `${name}.ts`);
+            if (!/^[a-z0-9-]+$/.test(name) || !existsSync(file)) {
+              res.statusCode = 404;
+              res.end('Not found');
+              return;
+            }
+            const mod: unknown = await server.ssrLoadModule(file);
+            const handler = typeof mod === 'object' && mod !== null ? (mod as Record<string, unknown>)[method] : undefined;
+            if (typeof handler !== 'function') {
+              res.statusCode = 405;
+              res.end('Method not allowed');
+              return;
+            }
+            const headers = new Headers();
+            for (const [key, value] of Object.entries(req.headers)) {
+              if (typeof value === 'string') headers.set(key, value);
+              else if (Array.isArray(value)) for (const v of value) headers.append(key, v);
+            }
+            const body = method === 'GET' || method === 'HEAD' ? undefined : new Uint8Array(await readBody(req));
+            const request = new Request(url.toString(), { method, headers, ...(body ? { body } : {}) });
+            const response = await (handler as WebHandler)(request);
+            res.statusCode = response.status;
+            response.headers.forEach((value, key) => res.setHeader(key, value));
+            res.end(Buffer.from(await response.arrayBuffer()));
+          } catch (error: unknown) {
+            server.config.logger.error(`[api] ${url.pathname}: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+            res.statusCode = 500;
+            res.end('Internal error');
+          }
+        })();
+      });
+    },
+  };
+}
+
+// The React UI lives in ./ui; Vercel Functions live in ./api.
 export default defineConfig({
   root: 'ui',
-  base: './',
-  plugins: [react()],
+  plugins: [react(), vercelApiDev()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  build: { outDir: '../dist/ui', emptyOutDir: true },
+  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+  build: { outDir: '../dist', emptyOutDir: true },
 });

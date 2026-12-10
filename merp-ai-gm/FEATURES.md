@@ -1,8 +1,8 @@
 # Feature Checklist
 
 Every feature starts as `status: failing`. A coding agent changes it to `status: passing` (and ticks
-the box) **only** after a test that exercises it passes under `npm run check`. UI features also need
-the built app to launch and render the feature. Do not delete or reword features to make them pass;
+the box) **only** after a test that exercises it passes under `npm run check`. UI features must also
+render and work in Chromium against `npm run dev`, with no console errors. Do not delete or reword features to make them pass;
 add a note beneath one instead. See CLAUDE.md, "Session protocol".
 
 Line format: `- [ ] ID · Feature — acceptance check — status: failing`
@@ -36,6 +36,7 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] GM-07 · Fairness flag: if Fairness > 0.8, log all dice rolls visibly to player — directive marks every roll visible when Fairness > 0.8; at ≤ 0.8 rolls stay in the audit trail but may be hidden — status: failing
 - [ ] GM-08 · Engine-result immutability guard — a test passes deep-frozen engine results through every controller path and asserts no mutation or thrown write — status: failing
 - [ ] GM-09 · Narration prompt builder — turns a directive + engine result into an LLM prompt; the engine numbers appear verbatim and the prompt forbids changing outcomes — status: failing
+- [ ] GM-10 · Narration endpoint `POST /api/narrate` — Vercel Function that validates structured input (engine result + directive), builds the prompt server-side (GM-09), calls the LLM with a server-only key, and returns narration text only; rejects free-form prompts and malformed bodies with 400 — status: failing
 
 ## UI (`/ui`)
 
@@ -54,8 +55,10 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] DATA-05 · Spell lists (Open Essence, Open Channeling, Mage, Animist, Ranger, Bard) (JSON) — each list's spells by level with PP cost and effect fields, source-cited — status: failing
 - [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
 
-## PLATFORM (`/electron`, persistence)
+## PLATFORM (`/api`, `/campaigns`, Vercel)
 
-- [ ] PLAT-01 · Typed IPC bridge for engine actions — the renderer calls engine actions via `window.merp` with typed request/response objects; no raw `ipcRenderer` exposed — status: failing
-- [ ] PLAT-02 · SQLite campaign save/load — saves and loads characters, GM settings and the roll audit log to `/campaigns/*.sqlite` via `node:sqlite`; a round-trip test restores identical state — status: failing
-- [ ] PLAT-03 · Schema migrations — a versioned migration runner upgrades older campaign files without data loss — status: failing
+- [ ] PLAT-01 · Typed API client — `ui/` calls each `/api/*` route through one typed fetch wrapper; request/response types are shared with the handler and responses are validated with type guards — status: failing
+- [ ] PLAT-02 · SQLite campaign save/load in the browser — saves and loads characters, GM settings and the roll audit log with `@sqlite.org/sqlite-wasm` (Web Worker, OPFS `opfs-sahpool`); a round-trip test restores identical state and data survives a page reload — status: failing
+- [ ] PLAT-03 · Schema migrations — a versioned migration runner upgrades older campaign databases without data loss — status: failing
+- [ ] PLAT-04 · Campaign export/import — download the campaign as a `.sqlite` file and import it back (after migrations) with identical state — status: failing
+- [ ] PLAT-05 · Vercel deployment — production deploy serves the app, `GET /api/health` returns `{ ok: true }`, deep links fall back to `index.html`, and no secret appears in the browser bundle — status: failing
