@@ -1,6 +1,5 @@
-import { DEFAULT_GAME_DATA, type GameData } from '../../engine';
+import { DEFAULT_GAME_DATA, verifyEngineResult, type GameData } from '../../engine';
 import { NARRATION_LIMITS, parseNarrativeContext, parsePersonality, readText, type NarrationRequest } from '../../gm-controller';
-import { verifyEngineResult } from './verify-engine-result';
 
 const REQUEST_FIELDS = ['engineResult', 'personality', 'actor', 'target', 'narrative'] as const;
 

@@ -398,3 +398,75 @@ Known gaps:
 - No saves yet (PLAT-02): the character, dice history and log reset on reload.
 - The player/GM switch is not access control.
 - Hits and PP on the sheet don't change from play yet (ENG-18).
+
+## 2026-12-11 — Session 8b: save/load persistence (PLAT-02, PLAT-03, PLAT-04, PLAT-08)
+
+The Session 8 data brief is on hold (no source scans in the session; nothing was invented). This session adds saves.
+
+What changed:
+- **`campaigns/` (new):**
+  - SQLite (`@sqlite.org/sqlite-wasm` 3.55) in a Web Worker on the OPFS `opfs-sahpool` VFS.
+  - Schema v1 with the briefed tables `campaigns`, `characters`, `game_state` and `dice_audit`. Added columns:
+    - `campaigns.personality_json` and `updated_at`: custom slider settings and "last played".
+    - `characters.hits_taken`, `max_hits`, `max_pp`, `race`, `profession`.
+    - `hp_current` is a generated column (`max_hits − hits_taken`), because the engine's character tracks hits taken.
+    - `level` is cached from `levelForExperience`.
+    - `dice_audit.purpose`, `character_id`, `player_visible`, `log_entry_id`, `seq`.
+  - `npc_states_json` is stored as `[]` until NPCs have state.
+  - Migration runner with `PRAGMA user_version` (PLAT-03).
+  - `.sqlite` export/import, one campaign per file (PLAT-04).
+  - JSON backup in format `merp-ai-gm-campaign` v1.
+  - Every saved, loaded or imported campaign is validated. Engine results are replayed through the engine, so a
+    hand-edited result is rejected. Imported `.sqlite` files with triggers, views or foreign tables are refused, and
+    imports never overwrite an existing campaign.
+- **Engine:** `verifyEngineResult` moved from `api/_lib/verify-engine-result.ts` to `engine/verify-result.ts`
+  (logic unchanged; `/api/narrate` imports it from the engine). Save loading needs the same replay check, and the
+  browser bundle must not import `api/`. No other engine or controller logic changed.
+- **UI:**
+  - On start the app loads the only campaign, creates one on first visit, or shows a campaign selector when
+    several exist.
+  - Campaign bar: rename, save status, Campaigns…, Dice audit, Export JSON, Export .sqlite, Import.
+  - Autosave: immediately after an action is resolved, a narration settles or a die is rolled. Scene, GM slider,
+    sheet and name edits save after a 0.5 s pause and when the tab is hidden.
+  - Log entries now record the personality and location used, so directives are recomputed on load exactly as
+    first shown.
+- **Dice audit inspector (PLAT-08, new feature):**
+  - GM view: any campaign's `dice_audit`, with numbers.
+  - Player view: the open campaign only. Own rolls are always listed, but numbers show only when the GM's
+    fairness was above 0.8 at the time. Other actors' rolls (including GM free rolls) show only when visible.
+  - The brief said "player view can only see own rolls unless fairness > 0.8". Showing the numbers of the player's
+    own rolls under a fairness-0.8 GM would contradict the Session 5 decision (the Chronicler keeps rolls GM-only)
+    and the combat log, so numbers stay hidden. **Needs the user's confirmation.**
+- **Config:**
+  - CSP adds `'wasm-unsafe-eval'` and `worker-src 'self'`.
+  - Vite excludes sqlite-wasm from pre-bundling and builds workers as ES modules.
+  - ESLint gets a `campaigns/` boundary block.
+
+Checks:
+- `npm run check`: 23 files, 237 tests.
+  - `campaigns/store.test.ts`: round trip, reopen from bytes, migrations, export/import, tampering.
+  - `ui/src/persistence.test.tsx`: the app on a real in-memory SQLite store. Covers reload, selector, autosave,
+    save errors, audit views and export/import.
+- `npm run build` is green.
+- Chromium against `npm run dev`:
+  - Set Hardnosed, changed the location, rolled a maneuver and a d100, then reloaded. The log entry, location,
+    preset, roll history, narration and audit rows (2) all came back. No console errors.
+  - A second tab fell back to memory and showed the warning. sqlite-wasm logs one console error there by itself.
+- Chromium against `npm run preview`, the production build under the CSP:
+  - A rename survived a reload.
+  - `.sqlite` and JSON downloads worked.
+  - Importing the `.sqlite` added "(imported)".
+  - The selector appeared on the next start.
+  - No console errors.
+- Screenshots: [GM view with saves](docs/screenshots/session-8b-gm-view.png),
+  [campaign selector](docs/screenshots/session-8b-campaign-selector.png).
+
+Features flipped: **PLAT-02, PLAT-03, PLAT-04 → passing**; added and passing: **PLAT-08**. Features: 30 / 59 passing.
+
+Known gaps:
+- Only one schema version ships; the upgrade path is proven with a test-only v2 migration.
+- Level-ups can't happen in the UI yet (EP isn't editable and no EP awards exist), so "save on level up" is
+  covered only by the general sheet autosave.
+- The game is single-tab: a second tab runs unsaved.
+- A narration still pending at reload is lost; its log entry is kept.
+- There is no campaign delete in the UI (the store supports it).

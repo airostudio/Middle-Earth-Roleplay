@@ -85,4 +85,8 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: { outDir: '../dist', emptyOutDir: true },
+  // SQLite-WASM locates its .wasm file relative to its own module: keep it out of dependency pre-bundling,
+  // and bundle the save worker as an ES module (it imports SQLite).
+  optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
+  worker: { format: 'es' },
 });

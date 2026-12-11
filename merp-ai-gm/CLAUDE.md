@@ -31,7 +31,8 @@ merp-ai-gm/
   ui/              React app (index.html, src/). Calls the server only via fetch('/api/...').
   api/             Vercel Functions. One file per route: api/<name>.ts -> /api/<name>. Server-side secrets live here.
     _lib/          Server helpers, not routes (Vercel skips `_` paths): LLM interface + OpenAI adapter,
-                   engine-result verification, rate limiting, narration service.
+                   request parsing, rate limiting, narration service. (Engine-result replay lives in
+                   engine/verify-result.ts, shared with save loading.)
   campaigns/       Save-game persistence code: SQLite-WASM worker, schema, migrations, export/import.
   data/            JSON rules data, one file per table family (see data/README.md)
   docs/            Screenshots referenced from CHANGELOG.md.
@@ -101,6 +102,11 @@ npm run check        # typecheck + lint + test — run before marking anything p
   - `gm-controller/` may import engine types and results; not `ui/`, `api/` or `campaigns/`.
   - `ui/` never imports `api/` or `node:*`. It talks to the server only over `fetch('/api/...')`.
   - `api/` never imports `ui/` or `campaigns/`.
+  - `campaigns/` may import `engine/` and `gm-controller/`; not `ui/` or `api/`. `ui/` imports `campaigns/`
+    (types, pure helpers and the worker client); SQLite itself runs only in `campaigns/worker.ts`.
+- Persistence wraps app state and never computes rules: directives are not stored but recomputed on load with
+  `processEngineResult`, and every saved or imported engine result is replayed through the engine
+  (`verifyEngineResult`) before it is accepted. Schema changes go in a **new** migration in `campaigns/migrations.ts`.
 - `api/` handlers validate request bodies with type guards and return JSON with explicit status codes.
 - Tests live next to the code as `*.test.ts(x)`.
 

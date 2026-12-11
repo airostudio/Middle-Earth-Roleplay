@@ -1,7 +1,17 @@
-import {
-  attemptSpellListLearning, castSpell, DEFAULT_GAME_DATA, lookupFumbleTable, resolveAttackWithRolls, resolveManeuver,
-  type CastRefusalReason, type CasterState, type EngineResult, type GameData, type IdSource, type ManeuverDifficulty, type ManeuverKind,
-} from '../../engine';
+import type { IdSource } from './audit';
+import { resolveAttackWithRolls } from './combat';
+import { DEFAULT_GAME_DATA, type GameData } from './game-data';
+import { lookupFumbleTable } from './lookup';
+import { resolveManeuver, type ManeuverKind } from './maneuvers';
+import type { EngineResult } from './results';
+import type { ManeuverDifficulty } from './rules';
+import { attemptSpellListLearning, castSpell, type CastRefusalReason, type CasterState } from './spells';
+
+/**
+ * Replay check for engine results that arrive from outside the engine (an /api/narrate body, an imported
+ * campaign file). Pure: it re-runs the engine's own functions on the result's rolls and inputs.
+ * (Moved here from api/_lib in Session 8b so the browser save loader can use it too; logic unchanged.)
+ */
 
 /** The client sent an engine result the engine would not have produced. */
 export class UnverifiedResultError extends Error {

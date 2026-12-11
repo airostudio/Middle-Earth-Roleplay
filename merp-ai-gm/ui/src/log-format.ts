@@ -1,12 +1,17 @@
 import type { EngineResult } from '../../engine';
-import type { NarrationDirective } from '../../gm-controller';
+import type { NarrationDirective, PersonalityVector } from '../../gm-controller';
 
 export interface CombatLogEntry {
   readonly id: string;
   /** Wall-clock time the action was taken (UI only; never enters the engine). */
   readonly at: Date;
   readonly actor: string;
+  /** The player character who acted, if any. */
+  readonly characterId: string | null;
   readonly action: string;
+  /** Scene location and GM personality the controller used: saved so the directive can be recomputed on load. */
+  readonly location: string;
+  readonly personality: PersonalityVector;
   readonly engineResult: EngineResult;
   readonly directive: NarrationDirective;
 }

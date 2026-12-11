@@ -37,7 +37,10 @@ const data = fixtureGameData();
 const context = { scene: 'A ledge', actor: 'Beren' };
 
 function entry(result: EngineResult, personality = RULES_LAWYER.personality, action = 'Static maneuver (hard)'): CombatLogEntry {
-  return { id: 'e1', at, actor: 'Beren', action, engineResult: result, directive: processEngineResult(result, personality, { ...context, gameData: data }) };
+  return {
+    id: 'e1', at, actor: 'Beren', characterId: 'sample-beren', action, location: context.scene, personality,
+    engineResult: result, directive: processEngineResult(result, personality, { ...context, gameData: data }),
+  };
 }
 
 const maneuver: EngineResult = { kind: 'maneuver', result: resolveManeuver({ kind: 'static', roll: 66, skillBonus: 25, difficulty: 'hard' }) };

@@ -51,3 +51,4 @@ export type { EngineResult, EngineResultKind, FumbleResult } from './results';
 export { formatRange, type RollRange } from './tables/schema';
 export type { CriticalTableRow } from './tables/critical-table';
 export { parseCharacter, type Character, type CharacterSkill, type EquipmentItem } from './character';
+export { jsonEqual, UnverifiedResultError, verifyEngineResult } from './verify-result';

@@ -41,6 +41,14 @@ export default tseslint.config(
     },
   },
   {
+    // Save-game persistence: runs in the browser (a Web Worker) and in Node tests; never touches UI or server code.
+    files: ['campaigns/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser, ...globals.worker } },
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['node:*', 'react', '../ui/*', '../api/*'] }],
+    },
+  },
+  {
     // Vercel Functions (server side).
     files: ['api/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },

@@ -1,5 +1,5 @@
 /** Monochrome line icons: 24×24 grid, 1.5px stroke, currentColor. Decorative unless labelled by their button. */
-type IconName = 'die' | 'chevron-left' | 'chevron-right' | 'person' | 'map' | 'quill' | 'list' | 'sliders' | 'eye' | 'crown';
+type IconName = 'die' | 'chevron-left' | 'chevron-right' | 'person' | 'map' | 'quill' | 'list' | 'sliders' | 'eye' | 'crown' | 'book' | 'download' | 'upload' | 'ledger';
 
 const PATHS: Record<IconName, React.JSX.Element> = {
   die: <><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="9" cy="9" r=".8" /><circle cx="15" cy="15" r=".8" /><circle cx="15" cy="9" r=".8" /><circle cx="9" cy="15" r=".8" /></>,
@@ -12,6 +12,10 @@ const PATHS: Record<IconName, React.JSX.Element> = {
   sliders: <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" />,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   crown: <path d="M4 18h16M5 18l-1-10 5 4 3-6 3 6 5-4-1 10" />,
+  book: <><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z" /><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z" /></>,
+  download: <><path d="M12 4v11" /><path d="M7 10l5 5 5-5" /><path d="M5 20h14" /></>,
+  upload: <><path d="M12 15V4" /><path d="M7 9l5-5 5 5" /><path d="M5 20h14" /></>,
+  ledger: <><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
 };
 
 export function Icon(props: { readonly name: IconName }): React.JSX.Element {

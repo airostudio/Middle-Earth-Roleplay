@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { attemptSpellListLearning, castSpell, lookupFumbleTable, resolveAttackWithRolls, resolveManeuver, type EngineResult } from '../../engine';
-import { fixtureGameData } from '../../engine/test-fixtures';
-import { jsonEqual, UnverifiedResultError, verifyEngineResult } from './verify-engine-result';
+import { attemptSpellListLearning, castSpell, lookupFumbleTable, resolveAttackWithRolls, resolveManeuver, type EngineResult } from '.';
+import { fixtureGameData } from './test-fixtures';
+import { jsonEqual, UnverifiedResultError, verifyEngineResult } from './verify-result';
 
 const data = fixtureGameData();
 const wire = (r: EngineResult): unknown => JSON.parse(JSON.stringify(r));
