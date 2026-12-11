@@ -30,7 +30,7 @@ merp-ai-gm/
   ui/              React app (index.html, src/). Calls the server only via fetch('/api/...').
   api/             Vercel Functions. One file per route: api/<name>.ts -> /api/<name>. Server-side secrets live here.
   campaigns/       Save-game persistence code: SQLite-WASM worker, schema, migrations, export/import.
-  data/            JSON tables: attack-tables/, critical-tables/, fumble-tables/, spell-lists/, creatures/
+  data/            JSON rules data, one file per table family (see data/README.md)
   vercel.json      Vercel build settings + SPA rewrite.
   CLAUDE.md        This file.
   FEATURES.md      Feature checklist — the source of truth for what is done.

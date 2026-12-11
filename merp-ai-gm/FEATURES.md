@@ -9,13 +9,17 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 
 ## ENGINE (`/engine`)
 
-- [ ] ENG-01 · d100 roll with cryptographic randomness — integer 1–100 from an injected crypto-backed `RandomSource` (`crypto.getRandomValues`, unbiased); a seeded source reproduces sequences in tests — status: failing
+- [x] ENG-01 · d100 roll with cryptographic randomness — integer 1–100 from an injected crypto-backed `RandomSource` (`crypto.getRandomValues`, unbiased); a seeded source reproduces sequences in tests — status: passing
 - [ ] ENG-02 · Open-ended d100 roll — high/low open-ended rerolls per MERP 2nd Ed. rules (ranges verified against the rulebook), with each sub-roll in the audit record — status: failing
 - [ ] ENG-03 · Roll audit record — every roll returns an immutable record (id, purpose, raw rolls, modifiers, total) that serializes and deserializes losslessly — status: failing
+  - Note (2026-12-11): `resolveAttack` results carry `audit` entries (purpose, roll, modifiers, total, table, row, result). Still failing: plain `rollD100` returns a number, and entries have no id.
 - [ ] ENG-04 · Attack table lookup (AT-1 through AT-9) — given table ID, adjusted roll and armor type, returns the exact cell (hits + critical severity/type) from `/data` JSON — status: failing
+  - Note (2026-12-11): `lookupAttackTable` is implemented and tested against synthetic fixtures (`engine/lookup.test.ts`). Blocked on DATA-01: `/data/attack-tables.json` has AT-1/AT-3/AT-5 schema only, with no rows, so every real lookup returns `TABLE_ROW_MISSING`.
 - [ ] ENG-05 · Critical table lookup (CT-1 through CT-11) — given table ID, severity and roll, returns the exact result row (text, extra hits, stun, bleed, penalties, death/incapacitation flags) — status: failing
+  - Note (2026-12-11): `lookupCriticalTable` (single column, modified roll) is implemented and tested against fixtures. Severity is applied by the caller as a roll modifier (A −20 … E +20, from the session brief; verify). Blocked on DATA-02: CT-1/CT-2/CT-3 have no rows yet.
 - [ ] ENG-06 · Fumble table lookup (FT-1 through FT-4) — given table ID and roll, returns the exact fumble result row — status: failing
 - [ ] ENG-07 · Combat resolution: roll + OB - DB → table → hits + critical — pure function of (roll, OB, DB, attack table, armor type) that returns total, hits, critical and fumble check, with an audit trail — status: failing
+  - Note (2026-12-11): `resolveAttackWithRolls` (pure) and `resolveAttack` (rolls via RandomSource) are implemented and tested against fixtures, with an audit trail. Still failing: no fumble check (needs ENG-06), no open-ended rolls (ENG-02), and no real data (DATA-01/02/07).
 - [ ] ENG-08 · Spell list learning (rank × 20% chance) — chance = ranks × 20% (capped per rules); success decided from an injected roll — status: failing
 - [ ] ENG-09 · Power point tracking and spell casting — casting deducts PP, refuses when PP is short, applies spell failure/resistance rolls per rules — status: failing
 - [ ] ENG-10 · Static maneuver resolution — roll + modifiers → result band from the static maneuver table — status: failing
@@ -24,6 +28,7 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] ENG-13 · Level advancement (10,000 EP for level 1, 20,000 for level 2, etc.) — EP → level function and level → EP threshold function are consistent and round-trip — status: failing
 - [ ] ENG-14 · Character stat bonus lookup (BT-1) — stat value → bonus from BT-1 for every row, boundary values included — status: failing
 - [ ] ENG-15 · Table data validation — loading any `/data` table validates its shape with a type guard and rejects malformed JSON with a descriptive error — status: failing
+  - Note (2026-12-11): validation (with JSON paths in errors) is done for attack-tables.json, critical-tables.json and weapons.json, including cross-references. Still failing: fumble, BT-1, spell and creature files have no validator yet.
 
 ## GM CONTROLLER (`/gm-controller`)
 
@@ -49,11 +54,14 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 ## DATA (`/data`)
 
 - [ ] DATA-01 · Attack tables AT-1 through AT-9 (JSON) — all 9 tables present, every cell transcribed with a source citation, passes ENG-15 validation — status: failing
+  - Note (2026-12-11): `data/attack-tables.json` holds the schema and AT-1, AT-3, AT-5 headers only. **All rows are TODO**: no rulebook source was available in this session.
 - [ ] DATA-02 · Critical tables CT-1 through CT-11 (JSON) — all 11 tables present with source citations, passes ENG-15 validation — status: failing
+  - Note (2026-12-11): `data/critical-tables.json` holds the schema, severity modifiers and CT-1 Crush, CT-2 Slash, CT-3 Puncture headers only. **All rows are TODO.**
 - [ ] DATA-03 · Fumble tables FT-1 through FT-4 (JSON) — all 4 tables present with source citations, passes ENG-15 validation — status: failing
 - [ ] DATA-04 · Stat bonus table BT-1 (JSON) — full table with source citation, passes ENG-15 validation — status: failing
 - [ ] DATA-05 · Spell lists (Open Essence, Open Channeling, Mage, Animist, Ranger, Bard) (JSON) — each list's spells by level with PP cost and effect fields, source-cited — status: failing
 - [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
+- [ ] DATA-07 · Weapon definitions (JSON) — each weapon maps to its attack table, critical table (and fumble range once ENG-06 exists), source-cited, passes ENG-15 validation; `data/weapons.json` exists with schema only — status: failing
 
 ## PLATFORM (`/api`, `/campaigns`, Vercel)
 

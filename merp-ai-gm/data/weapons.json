@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Maps each weapon to the attack table it uses and the critical table its criticals are rolled on.",
+    "Entry schema: {id, name, attackTableId, criticalTableId, verified, source}. attackTableId/criticalTableId must exist in attack-tables.json/critical-tables.json."
+  ],
+  "todo": "TODO: transcribe the weapon list (weapon -> attack table, critical type) from the rulebook. Fumble ranges are added with ENG-06/ENG-07.",
+  "weapons": []
+}
