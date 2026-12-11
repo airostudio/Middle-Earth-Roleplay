@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Award tables for the EP categories whose values the brief does not give. null = not transcribed; calculateExperience throws TABLE_ROW_MISSING if an event needs it.",
+    "Shapes when filled: criticalPoints {A..E: points}; killPoints and spellPoints [{min, max, points}] keyed by victim level / spell level (complete, open-ended rows); maneuverPoints {routine, easy, light, medium, hard, very-hard, extremely-hard: points}.",
+    "These shapes are provisional; adjust them to match the rulebook when transcribing.",
+    "Rules the brief does give (hits taken 1 EP/hit, travel 1/2/3 EP per mile, maneuver EP only for totals > 100 that were unique or inspired, level thresholds) live in engine/rules.ts."
+  ],
+  "verified": false,
+  "source": {
+    "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+    "table": "Experience Points",
+    "page": null
+  },
+  "todo": "TODO: transcribe critical, kill, maneuver and spell point awards from the rulebook.",
+  "criticalPoints": null,
+  "killPoints": null,
+  "maneuverPoints": null,
+  "spellPoints": null
+}

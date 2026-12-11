@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Creature schema: {id, name, level, hits, armorType, db, attacks: [{name, ob, attackTableId|null, notes|null}], notes|null, verified, source}.",
+    "armorType must be an armor column of the attack tables (plate, chain, rigid-leather, soft-leather, no-armor); attackTableId must exist in attack-tables.json.",
+    "The schema is provisional: extend it (movement, size, critical modifiers, ...) when transcribing from the book."
+  ],
+  "todo": "TODO: transcribe at least 10 creatures from Creatures of Middle-earth (ICE) with page citations. The book wasn't available in the session that created this file.",
+  "creatures": []
+}

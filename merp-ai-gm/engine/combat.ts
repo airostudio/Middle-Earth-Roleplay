@@ -1,5 +1,5 @@
 import { rollD100 } from './dice';
-import { assertInteger, EngineError } from './errors';
+import { assertD100, assertInteger, EngineError } from './errors';
 import { DEFAULT_GAME_DATA, type GameData } from './game-data';
 import { lookupAttackTable, lookupCriticalTable, type CriticalResult } from './lookup';
 import { cryptoRandomSource, type RandomSource } from './random';
@@ -60,11 +60,6 @@ export interface AttackInput {
   readonly attackRoll: number;
   /** Unmodified d100 critical roll, 1–100. Required only when the attack produces a critical. */
   readonly criticalRoll?: number;
-}
-
-function assertD100(value: number, label: string): void {
-  assertInteger(value, label);
-  if (value < 1 || value > 100) throw new EngineError('INVALID_INPUT', `${label} must be 1–100, got ${value}`);
 }
 
 function getWeapon(weaponId: string, data: GameData): WeaponDefinition {

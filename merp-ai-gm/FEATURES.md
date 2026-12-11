@@ -20,15 +20,21 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] ENG-06 · Fumble table lookup (FT-1 through FT-4) — given table ID and roll, returns the exact fumble result row — status: failing
 - [ ] ENG-07 · Combat resolution: roll + OB - DB → table → hits + critical — pure function of (roll, OB, DB, attack table, armor type) that returns total, hits, critical and fumble check, with an audit trail — status: failing
   - Note (2026-12-11): `resolveAttackWithRolls` (pure) and `resolveAttack` (rolls via RandomSource) are implemented and tested against fixtures, with an audit trail. Still failing: no fumble check (needs ENG-06), no open-ended rolls (ENG-02), and no real data (DATA-01/02/07).
-- [ ] ENG-08 · Spell list learning (rank × 20% chance) — chance = ranks × 20% (capped per rules); success decided from an injected roll — status: failing
+- [x] ENG-08 · Spell list learning (rank × 20% chance) — chance = ranks × 20% (capped per rules); success decided from an injected roll — status: passing
+  - Note (2026-12-11): `attemptSpellListLearning` / `spellListLearningChance`: chance = ranks × 20 capped at 100 (rank 5 automatic), learned when roll ≤ chance, ranks reset to 0 on learning. Rule from the session brief (citation 3); constant in `engine/rules.ts`.
 - [ ] ENG-09 · Power point tracking and spell casting — casting deducts PP, refuses when PP is short, applies spell failure/resistance rolls per rules — status: failing
+  - Note (2026-12-11): `spellPowerPointCost` (PP = spell level), `castSpell`/`castSpellFromList` (refuses unknown list, spell level > caster level, short PP; deducts PP otherwise) and `restorePowerPoints` (full PP after 8 h rest) are implemented and tested. Still failing: no spell failure or resistance rolls (not in the brief), and spell data is empty (DATA-05).
 - [ ] ENG-10 · Static maneuver resolution — roll + modifiers → result band from the static maneuver table — status: failing
+  - Note (2026-12-11): `resolveManeuver`/`resolveStaticManeuver` return {roll, total, success, margin} with the brief's difficulty modifiers (Routine +30 … Extremely Hard −30). Still failing: no result bands from the static maneuver table, the success threshold (total > 100) is an assumption to verify, and rolls aren't open-ended (ENG-02).
 - [ ] ENG-11 · Moving maneuver resolution — roll + difficulty + modifiers → result from the moving maneuver table — status: failing
+  - Note (2026-12-11): `resolveMovingManeuver` uses the same mechanic plus a scenario-supplied `failureConsequence` reported on failure. Still failing: no moving maneuver table results (e.g. falls by margin), the same unverified threshold, and no open-ended rolls.
 - [ ] ENG-12 · Experience point calculation (combat, maneuver, spell, idea, travel, misc) — each category computed per MERP rules; total equals the sum of categories — status: failing
-- [ ] ENG-13 · Level advancement (10,000 EP for level 1, 20,000 for level 2, etc.) — EP → level function and level → EP threshold function are consistent and round-trip — status: failing
+  - Note (2026-12-11): `calculateExperience(events)` and `calculateExperienceBreakdown` are implemented. Hits taken (1/hit), travel (1/2/3 per mile), idea, misc, and the maneuver-EP gate (total > 100 and unique/inspired) work with shipped data. Still failing: critical, kill, maneuver and spell point award values aren't transcribed (`data/experience.json` has null tables → `TABLE_ROW_MISSING`).
+- [x] ENG-13 · Level advancement (10,000 EP for level 1, 20,000 for level 2, etc.) — EP → level function and level → EP threshold function are consistent and round-trip — status: passing
+  - Note (2026-12-11): `experienceForLevel` / `levelForExperience` use the brief's thresholds for levels 1–10 (10k, 20k … 50k, 70k … 150k) and round-trip. Thresholds above 10th aren't known: `experienceForLevel(11)` throws, and EP ≥ 150,000 reports level 10 with `beyondKnownThresholds: true`.
 - [ ] ENG-14 · Character stat bonus lookup (BT-1) — stat value → bonus from BT-1 for every row, boundary values included — status: failing
 - [ ] ENG-15 · Table data validation — loading any `/data` table validates its shape with a type guard and rejects malformed JSON with a descriptive error — status: failing
-  - Note (2026-12-11): validation (with JSON paths in errors) is done for attack-tables.json, critical-tables.json and weapons.json, including cross-references. Still failing: fumble, BT-1, spell and creature files have no validator yet.
+  - Note (2026-12-11): validators (errors name the JSON path) cover attack-tables, critical-tables, weapons, spell-lists, creatures and experience JSON, with cross-checks (weapon/creature → tables, creature armor types). Still failing: fumble tables and BT-1 have no validator.
 
 ## GM CONTROLLER (`/gm-controller`)
 
@@ -60,7 +66,9 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] DATA-03 · Fumble tables FT-1 through FT-4 (JSON) — all 4 tables present with source citations, passes ENG-15 validation — status: failing
 - [ ] DATA-04 · Stat bonus table BT-1 (JSON) — full table with source citation, passes ENG-15 validation — status: failing
 - [ ] DATA-05 · Spell lists (Open Essence, Open Channeling, Mage, Animist, Ranger, Bard) (JSON) — each list's spells by level with PP cost and effect fields, source-cited — status: failing
+  - Note (2026-12-11): `data/spell-lists.json` holds the schema, 6 categories and 8 list headers (Fire/Ice/Earth Law; Blood, Bone/Muscle, Organ Ways; Path Mastery; Moving Ways). **All spells are TODO**, as are the Open Essence, Open Channeling and Bard list names. No rulebook was available.
 - [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
+  - Note (2026-12-11): `data/creatures.json` holds the schema only. **All creatures are TODO** (the brief asked for ≥10 from *Creatures of Middle-earth*; the book wasn't available).
 - [ ] DATA-07 · Weapon definitions (JSON) — each weapon maps to its attack table, critical table (and fumble range once ENG-06 exists), source-cited, passes ENG-15 validation; `data/weapons.json` exists with schema only — status: failing
 
 ## PLATFORM (`/api`, `/campaigns`, Vercel)

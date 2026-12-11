@@ -92,3 +92,51 @@ Known gaps: no fumble check (ENG-06), no open-ended rolls (ENG-02), and audit en
 
 Features flipped: **ENG-01 → passing.** ENG-04, ENG-05, ENG-07 and ENG-15 have logic done but stay failing on data and
 the gaps above (notes added under each). Added DATA-07 (weapon definitions). Features: 1 / 42 passing.
+
+## 2026-12-11 — Session 3: spells, maneuvers, experience and levels
+
+Correction to this session's brief: combat resolution (ENG-04/05/07) is implemented but **not** passing. It still
+waits on table rows (see Session 2).
+
+Implemented (`engine/`):
+- `rules.ts`: the brief's rule constants in one place, each marked for checking against the rulebook. They are spell
+  learning 20%/rank, PP = spell level, 8 h rest restores PP, the maneuver difficulty modifiers (Routine +30 … Extremely
+  Hard −30), success when total > 100, level thresholds 1–10, 1 EP per hit taken, travel 1/2/3 EP per mile, and the
+  maneuver-EP gate (> 100).
+- `spells.ts`: `attemptSpellListLearning({ ranks, roll })` returns chance, learned and ranksAfter (reset to 0 on
+  success); `spellListLearningChance`; `spellPowerPointCost`; `castSpell(caster, { listId, spellLevel })` and
+  `castSpellFromList(caster, listId, spellId)`; `restorePowerPoints(current, max, hoursRested)`. A refused cast (list
+  not known, spell above caster level, too few PP) is a result with `refusal`, not an error.
+- `maneuvers.ts`: `resolveManeuver` (pure, rolls as input), plus `resolveStaticManeuver` and `resolveMovingManeuver`
+  (rolled). They return { roll, total, success, margin } plus modifiers and difficulty. Moving maneuvers report an
+  optional scenario-supplied `failureConsequence` when they fail.
+- `experience.ts`: `experienceForLevel`, `levelForExperience` (with next threshold and a `beyondKnownThresholds`
+  flag), and `calculateExperience(events)` / `calculateExperienceBreakdown(events)` over eight event types: hits-taken,
+  critical, kill, maneuver, spell, idea, travel, misc.
+- Validators and `GameData` wiring for `spell-lists.json`, `creatures.json` and `experience.json`; new error codes
+  `UNKNOWN_SPELL_LIST`, `UNKNOWN_SPELL` and `UNKNOWN_DIFFICULTY`.
+
+Tests: 90 passing (40 new), using the synthetic fixtures (spells, creature, EP award tables added).
+
+Data:
+- `spell-lists.json`: categories Open Essence, Open Channeling, Mage, Animist, Ranger and Bard. List headers for Fire
+  Law, Ice Law and Earth Law (Mage); Blood Ways, Bone/Muscle Ways and Organ Ways (Animist); Path Mastery and Moving Ways
+  (Ranger).
+- `creatures.json`: schema only.
+- `experience.json`: award tables for critical, kill, maneuver and spell points, all `null`.
+
+**Data still TODO.** No rulebook or *Creatures of Middle-earth* was available, and CLAUDE.md forbids filling values from
+memory, so none of these were populated:
+- Every spell name/level on all 8 lists. The Open Essence, Open Channeling and Bard list names. Realms for the Mage,
+  Animist, Ranger and Bard categories.
+- All creatures (the brief asked for ≥ 10).
+- EP award values for criticals, kills, maneuvers and spells. The brief names these categories but gives no numbers.
+  The shapes in experience.json are provisional.
+- To verify: the maneuver success threshold (> 100 is inferred from the brief's maneuver-EP rule), difficulty levels
+  beyond the seven listed, and level thresholds above 10th.
+
+Known gaps: no spell failure or resistance rolls (ENG-09), no static/moving maneuver result tables (ENG-10/11), and no
+open-ended rolls for maneuvers (ENG-02).
+
+Features flipped: **ENG-08 → passing, ENG-13 → passing.** ENG-09, ENG-10, ENG-11, ENG-12 and ENG-15 have code and tests
+but stay failing for the reasons in their notes; DATA-05 and DATA-06 have schema only. Features: 3 / 42 passing.

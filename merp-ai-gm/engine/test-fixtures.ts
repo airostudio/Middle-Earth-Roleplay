@@ -10,6 +10,9 @@ export function fixtureRaw(): {
   attackTables: { schemaVersion: number; tables: Record<string, unknown>[] };
   criticalTables: { schemaVersion: number; severityModifiers: Record<string, number>; tables: Record<string, unknown>[] };
   weapons: { schemaVersion: number; weapons: Record<string, unknown>[] };
+  spellLists: { schemaVersion: number; categories: Record<string, unknown>[]; lists: Record<string, unknown>[] };
+  creatures: { schemaVersion: number; creatures: Record<string, unknown>[] };
+  experience: Record<string, unknown>;
 } {
   return {
     attackTables: {
@@ -56,6 +59,41 @@ export function fixtureRaw(): {
     weapons: {
       schemaVersion: 1,
       weapons: [{ id: 'fx-sword', name: 'Fixture Sword', attackTableId: 'FX-AT', criticalTableId: 'FX-CT', verified: true, source }],
+    },
+    spellLists: {
+      schemaVersion: 1,
+      categories: [{ id: 'fx-open', name: 'Fixture Open', realm: 'Essence', todo: null }],
+      lists: [
+        {
+          id: 'fx-list', name: 'Fixture List', categoryId: 'fx-open', verified: true, source, todo: null,
+          spells: [
+            { id: 'fx-spark', name: 'Spark', level: 1 },
+            { id: 'fx-glow', name: 'Glow', level: 3 },
+            { id: 'fx-blaze', name: 'Blaze', level: 10 },
+          ],
+        },
+        { id: 'fx-empty', name: 'Fixture Empty List', categoryId: 'fx-open', verified: false, source, todo: 'spells not transcribed', spells: [] },
+      ],
+    },
+    creatures: {
+      schemaVersion: 1,
+      creatures: [
+        {
+          id: 'fx-beast', name: 'Fixture Beast', level: 3, hits: 45, armorType: 'none', db: 20,
+          attacks: [{ name: 'claw', ob: 40, attackTableId: 'FX-AT', notes: null }, { name: 'howl', ob: 0, attackTableId: null, notes: 'frightens' }],
+          notes: null, verified: true, source,
+        },
+      ],
+    },
+    experience: {
+      schemaVersion: 1,
+      verified: true,
+      source,
+      todo: null,
+      criticalPoints: { A: 1, B: 2, C: 3, D: 4, E: 5 },
+      killPoints: [{ min: null, max: 2, points: 50 }, { min: 3, max: null, points: 150 }],
+      maneuverPoints: { routine: 1, easy: 2, light: 3, medium: 4, hard: 5, 'very-hard': 6, 'extremely-hard': 7 },
+      spellPoints: [{ min: null, max: 5, points: 10 }, { min: 6, max: null, points: 25 }],
     },
   };
 }

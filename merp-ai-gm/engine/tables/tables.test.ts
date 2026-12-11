@@ -125,3 +125,52 @@ describe('table data validation', () => {
     expectInvalid((raw) => { raw.criticalTables.severityModifiers = { A: -20 }; }, /severityModifiers\.B: missing required field/);
   });
 });
+
+describe('spell list, creature and experience data validation', () => {
+  it('validates the shipped files', () => {
+    expect([...DEFAULT_GAME_DATA.spellLists.lists.keys()]).toEqual([
+      'fire-law', 'ice-law', 'earth-law', 'blood-ways', 'bone-muscle-ways', 'organ-ways', 'path-mastery', 'moving-ways',
+    ]);
+    expect([...DEFAULT_GAME_DATA.spellLists.categories.keys()]).toEqual(['open-essence', 'open-channeling', 'mage', 'animist', 'ranger', 'bard']);
+    expect(DEFAULT_GAME_DATA.creatures.size).toBe(0);
+    expect(DEFAULT_GAME_DATA.experienceAwards).toMatchObject({ verified: false, criticalPoints: null, killPoints: null, maneuverPoints: null, spellPoints: null });
+  });
+
+  it('accepts the fixture spell lists, creatures and awards', () => {
+    const data = buildGameData(fixtureRaw());
+    expect(data.spellLists.lists.get('fx-list')?.spells.map((s) => s.level)).toEqual([1, 3, 10]);
+    expect(data.creatures.get('fx-beast')?.attacks).toHaveLength(2);
+    expect(data.experienceAwards.killPoints).toHaveLength(2);
+  });
+
+  it('rejects bad spell lists', () => {
+    const list = (raw: ReturnType<typeof fixtureRaw>): Record<string, unknown> => {
+      const l = raw.spellLists.lists[0];
+      if (l === undefined) throw new Error('fixture missing');
+      return l;
+    };
+    expectInvalid((raw) => { list(raw)['categoryId'] = 'nope'; }, /unknown category "nope"/);
+    expectInvalid((raw) => { list(raw)['spells'] = [{ id: 'a', name: 'A', level: 3 }, { id: 'b', name: 'B', level: 1 }]; }, /ascending level order/);
+    expectInvalid((raw) => { list(raw)['spells'] = [{ id: 'a', name: 'A', level: 1 }, { id: 'a', name: 'B', level: 2 }]; }, /duplicate spell id "a"/);
+    expectInvalid((raw) => { list(raw)['spells'] = [{ id: 'a', name: 'A', level: 0 }]; }, /level: must be 1–50/);
+    expectInvalid((raw) => { raw.spellLists.categories[0] = { id: 'fx-open', name: 'X', realm: 'Mentalism', todo: null }; }, /realm must be one of/);
+  });
+
+  it('rejects bad creatures', () => {
+    const creature = (raw: ReturnType<typeof fixtureRaw>): Record<string, unknown> => {
+      const c = raw.creatures.creatures[0];
+      if (c === undefined) throw new Error('fixture missing');
+      return c;
+    };
+    expectInvalid((raw) => { creature(raw)['armorType'] = 'rigid-chain'; }, /"rigid-chain" is not an attack table armor type/);
+    expectInvalid((raw) => { creature(raw)['attacks'] = [{ name: 'bite', ob: 30, attackTableId: 'AT-99', notes: null }]; }, /unknown attack table "AT-99"/);
+    expectInvalid((raw) => { creature(raw)['hits'] = 0; }, /hits: must be ≥ 1/);
+    expectInvalid((raw) => { creature(raw)['speed'] = 'fast'; }, /speed: unknown field/);
+  });
+
+  it('rejects bad experience award tables', () => {
+    expectInvalid((raw) => { raw.experience['criticalPoints'] = { A: 1, B: 2, C: 3, D: 4 }; }, /criticalPoints\.E: missing required field/);
+    expectInvalid((raw) => { raw.experience['killPoints'] = [{ min: null, max: 2, points: 50 }, { min: 4, max: null, points: 150 }]; }, /gap between/);
+    expectInvalid((raw) => { raw.experience['spellPoints'] = [{ min: null, max: null, points: -1 }]; }, /points: must be ≥ 0/);
+  });
+});

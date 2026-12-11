@@ -8,12 +8,16 @@ One JSON file per table family. The engine imports and validates each file when 
 | `attack-tables.json` | AT-1, AT-3, AT-5 headers (of AT-1 … AT-9); **rows TODO** | `engine/tables/attack-table.ts` | DATA-01 |
 | `critical-tables.json` | Severity modifiers + CT-1, CT-2, CT-3 headers (of CT-1 … CT-11); **rows TODO** | `engine/tables/critical-table.ts` | DATA-02 |
 | `weapons.json` | Weapon → attack table + critical table; **entries TODO** | `engine/tables/weapons.ts` | DATA-07 |
+| `spell-lists.json` | 6 categories + 8 list headers; **spells TODO** | `engine/tables/spell-lists.ts` | DATA-05 |
+| `creatures.json` | Creature schema; **creatures TODO** | `engine/tables/creatures.ts` | DATA-06 |
+| `experience.json` | EP award tables (critical, kill, maneuver, spell); **all null/TODO** | `engine/tables/experience-awards.ts` | ENG-12 |
 | `fumble-tables.json` (planned) | FT-1 … FT-4 | — | DATA-03 |
 | `bonus-tables.json` (planned) | BT-1 stat bonuses | — | DATA-04 |
-| `spell-lists.json` (planned) | Open Essence, Open Channeling, Mage, Animist, Ranger, Bard | — | DATA-05 |
-| `creatures.json` (planned) | *Creatures of Middle-earth* statistics | — | DATA-06 |
 
 Each file's `notes` field documents its row schema.
+
+Rule constants that come from session briefs rather than tables (spell learning %, PP cost, rest hours, maneuver
+difficulty modifiers and threshold, level thresholds, hit/travel EP) live in `engine/rules.ts`.
 
 Rules:
 - Every table/entry carries `source` (`book`, `table`, `page`) plus `verified` and `complete` flags.

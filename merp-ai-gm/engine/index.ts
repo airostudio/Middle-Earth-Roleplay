@@ -24,3 +24,21 @@ export {
 export { CRITICAL_LETTERS, type CriticalLetter, type AttackTable } from './tables/attack-table';
 export type { CriticalTable, CriticalEffects, CriticalTableSet } from './tables/critical-table';
 export type { WeaponDefinition } from './tables/weapons';
+export {
+  attemptSpellListLearning, spellListLearningChance, spellPowerPointCost, castSpell, castSpellFromList, restorePowerPoints,
+  type SpellListLearningInput, type SpellListLearningResult, type CasterState, type SpellCastRequest, type SpellCastResult,
+  type CastRefusalReason, type RestResult,
+} from './spells';
+export {
+  resolveManeuver, resolveStaticManeuver, resolveMovingManeuver, type ManeuverInput, type ManeuverResult, type ManeuverKind,
+} from './maneuvers';
+export {
+  experienceForLevel, levelForExperience, calculateExperience, calculateExperienceBreakdown,
+  type LevelStanding, type ExperienceEvent, type ExperienceCategory, type ExperienceBreakdown,
+} from './experience';
+export {
+  MANEUVER_DIFFICULTIES, LEVEL_THRESHOLDS, TRAVEL_EP_PER_MILE, type ManeuverDifficulty, type TravelTerritory,
+} from './rules';
+export type { Spell, SpellList, SpellListCategory, SpellListSet, Realm } from './tables/spell-lists';
+export type { Creature, CreatureAttack } from './tables/creatures';
+export type { ExperienceAwards } from './tables/experience-awards';

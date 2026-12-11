@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "categories group spell lists (Open Essence, Mage base lists, ...). realm is 'Essence', 'Channeling' or null.",
+    "Spell schema: {id, name, level}. Spells are in ascending level order. PP cost is derived from level (engine/rules.ts: 1 PP per spell level, per the session brief).",
+    "List and category names come from the session brief and must be checked against the rulebook; realms are set only where implied by the category name.",
+    "Rows still TODO: every spell, the list names in Open Essence, Open Channeling and Bard, and the remaining base lists of each profession."
+  ],
+  "categories": [
+    {
+      "id": "open-essence",
+      "name": "Open Essence",
+      "realm": "Essence",
+      "todo": "TODO: list names not provided in the brief; transcribe from the rulebook."
+    },
+    {
+      "id": "open-channeling",
+      "name": "Open Channeling",
+      "realm": "Channeling",
+      "todo": "TODO: list names not provided in the brief; transcribe from the rulebook."
+    },
+    {
+      "id": "mage",
+      "name": "Mage base lists",
+      "realm": null,
+      "todo": "TODO: confirm realm and any further base lists."
+    },
+    {
+      "id": "animist",
+      "name": "Animist base lists",
+      "realm": null,
+      "todo": "TODO: confirm realm and any further base lists."
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger base lists",
+      "realm": null,
+      "todo": "TODO: confirm realm and any further base lists."
+    },
+    {
+      "id": "bard",
+      "name": "Bard base lists",
+      "realm": null,
+      "todo": "TODO: not in the latest brief (listed in DATA-05); transcribe list names and realm."
+    }
+  ],
+  "lists": [
+    {
+      "id": "fire-law",
+      "name": "Fire Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Fire Law spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "ice-law",
+      "name": "Ice Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Ice Law spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "earth-law",
+      "name": "Earth Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Earth Law spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "blood-ways",
+      "name": "Blood Ways",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Blood Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "bone-muscle-ways",
+      "name": "Bone/Muscle Ways",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Bone/Muscle Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "organ-ways",
+      "name": "Organ Ways",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Organ Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "path-mastery",
+      "name": "Path Mastery",
+      "categoryId": "ranger",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Path Mastery spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "moving-ways",
+      "name": "Moving Ways",
+      "categoryId": "ranger",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Moving Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    }
+  ]
+}
