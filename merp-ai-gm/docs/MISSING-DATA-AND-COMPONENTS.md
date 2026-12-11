@@ -31,6 +31,21 @@ any malformed one with the JSON path of the problem.
 
 ---
 
+## Progress (2026-12-11, after the first outside answer)
+
+The first answer came from web searches, not the books, so it supplied **leads, not data**. Used so far,
+all still unverified:
+- Open-ended thresholds 96 / 05: the code is ready, but the sources disagree (95 vs 96, 04 vs 05).
+- All 40 spell list names.
+- The six stats ST AG CO IG IT PR.
+- The kill-point table's shape (a matrix).
+
+Still needed for every item below: **the printed values and a page number.** Web searches cannot supply table
+rows. The next request should send the helper the relevant rulebook pages (scans or PDF) and ask it to transcribe
+them.
+
+---
+
 ## Part A — Data to supply (from the books)
 
 Book abbreviations: **MERP** = *Middle-earth Role Playing, 2nd Edition* (ICE). **CoME** = *Creatures of Middle-earth* (ICE).

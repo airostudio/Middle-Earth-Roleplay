@@ -2,8 +2,8 @@ import { parseCharacter, type Character } from '../../engine';
 
 /**
  * A sample player character so the sheet has something to show until saves exist (PLAT-02).
- * These are a player's sheet entries, not rules data. The stat abbreviations follow the MERP record
- * sheet; check them when DATA-11 is transcribed.
+ * These are a player's sheet entries, not rules data. Six stats, ST AG CO IG IT PR, as quoted from the
+ * rulebook in a secondary source (2026-12-11); "Ap" was dropped. Check against the record sheet with DATA-11.
  */
 export const SAMPLE_CHARACTER: Character = parseCharacter({
   schemaVersion: 1,
@@ -12,8 +12,8 @@ export const SAMPLE_CHARACTER: Character = parseCharacter({
   race: 'Dúnadan',
   profession: 'Ranger',
   stats: [
-    { id: 'St', value: 90 }, { id: 'Ag', value: 77 }, { id: 'Co', value: 85 }, { id: 'Ig', value: 60 },
-    { id: 'It', value: 72 }, { id: 'Pr', value: 68 }, { id: 'Ap', value: 70 },
+    { id: 'ST', value: 90 }, { id: 'AG', value: 77 }, { id: 'CO', value: 85 }, { id: 'IG', value: 60 },
+    { id: 'IT', value: 72 }, { id: 'PR', value: 68 },
   ],
   skills: [
     { id: 'climb', name: 'Climb', ranks: 3 }, { id: 'track', name: 'Track', ranks: 4 },

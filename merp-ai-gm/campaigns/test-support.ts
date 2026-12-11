@@ -17,7 +17,7 @@ export function loadSqlite(): Promise<Sqlite3Static> {
 
 export const testCharacter: Character = parseCharacter({
   schemaVersion: 1, id: 'pc-1', name: 'Beren', race: 'Dúnadan', profession: 'Ranger',
-  stats: [{ id: 'St', value: 90 }, { id: 'Ag', value: 77 }],
+  stats: [{ id: 'ST', value: 90 }, { id: 'AG', value: 77 }],
   skills: [{ id: 'climb', name: 'Climb', ranks: 3 }],
   spellListsKnown: ['path-mastery'],
   experiencePoints: 12_500, hitsTaken: 7, maxHits: 52, currentPP: 1, maxPP: 2,

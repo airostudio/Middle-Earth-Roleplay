@@ -59,3 +59,10 @@ export type TravelTerritory = keyof typeof TRAVEL_EP_PER_MILE;
 
 /** Maneuver EP is awarded only when the total exceeds this and the maneuver was unique or inspired (brief). */
 export const MANEUVER_EP_REQUIRES_TOTAL_ABOVE = 100;
+
+/**
+ * Open-ended d100 thresholds (ENG-02). UNVERIFIED: no rulebook page yet, and the secondary sources
+ * gathered on 2026-12-11 disagree (high from 96 or from 95; low up to 05 or up to 04). 96 / 05 is the
+ * most common reading. Check against MERP 2nd Ed. and fix here; ENG-02 stays failing until then.
+ */
+export const OPEN_ENDED_THRESHOLDS = { highFrom: 96, lowUpTo: 5 } as const;

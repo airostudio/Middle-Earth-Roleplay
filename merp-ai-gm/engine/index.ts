@@ -12,7 +12,9 @@ export { EngineError, type EngineErrorCode } from './errors';
 export {
   cryptoRandomSource, createSeededRandomSource, createScriptedRandomSource, createD100Script, type RandomSource,
 } from './random';
-export { rollD100, rollD100WithModifier, type ModifiedRoll } from './dice';
+export {
+  resolveOpenEnded, rollD100, rollD100WithModifier, rollOpenEnded, type ModifiedRoll, type OpenEndedRoll, type OpenEndedThresholds,
+} from './dice';
 export { buildGameData, DEFAULT_GAME_DATA, type GameData, type RawGameData } from './game-data';
 export {
   lookupAttackTable, lookupCriticalTable, lookupFumbleTable, lookupStatBonus,

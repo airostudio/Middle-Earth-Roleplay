@@ -4,7 +4,9 @@
     "Award tables for the EP categories whose values the brief does not give. null = not transcribed; calculateExperience throws TABLE_ROW_MISSING if an event needs it.",
     "Shapes when filled: criticalPoints {A..E: points}; killPoints and spellPoints [{min, max, points}] keyed by victim level / spell level (complete, open-ended rows); maneuverPoints {routine, easy, light, medium, hard, very-hard, extremely-hard: points}.",
     "These shapes are provisional; adjust them to match the rulebook when transcribing.",
-    "Rules the brief does give (hits taken 1 EP/hit, travel 1/2/3 EP per mile, maneuver EP only for totals > 100 that were unique or inspired, level thresholds) live in engine/rules.ts."
+    "Rules the brief does give (hits taken 1 EP/hit, travel 1/2/3 EP per mile, maneuver EP only for totals > 100 that were unique or inspired, level thresholds) live in engine/rules.ts.",
+    "Lead (secondary sources, 2026-12-11, unverified): the kill point table (ET-1) is a matrix, character level 0-10 by opponent level 1-10, with +50 EP per opponent level above 10. If confirmed, killPoints needs that two-key shape (and the kill event needs the character's level). Values not yet supplied.",
+    "Lead (secondary sources, 2026-12-11, unverified): travel EP is 1 per mile on land in unfamiliar areas (1 per 10 miles flying or at sea), x1/2 civilized, x2 moderately dangerous, x3 extremely dangerous. engine/rules.ts TRAVEL_EP_PER_MILE has no civilized or sea/air case yet."
   ],
   "verified": false,
   "source": {

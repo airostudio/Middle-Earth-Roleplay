@@ -470,3 +470,36 @@ Known gaps:
 - The game is single-tab: a second tab runs unsaved.
 - A narration still pending at reload is lost; its log entry is kept.
 - There is no campaign delete in the UI (the store supports it).
+
+## 2026-12-11 — Session 8c: first results from the outside data request (no features flipped)
+
+Input: a research summary from an outside helper (DeepSeek) answering `docs/MISSING-DATA-AND-COMPONENTS.md`.
+It was built from web searches (wiki summaries, forums, VTT character sheets), not from the rulebook, and gives
+no page numbers. Under the data-provenance rule, nothing from it can make a feature pass. What was used:
+
+- **ENG-02 (open-ended rolls):** added `resolveOpenEnded` and `rollOpenEnded` (`engine/dice.ts`), pure functions
+  with injected rolls and the thresholds as parameters, plus `OPEN_ENDED_THRESHOLDS` (96 / 05, marked unverified)
+  in `engine/rules.ts`.
+  - The sources disagree: high from 96 or from 95; low up to 05 or, in one quote, up to 04.
+  - Not wired into any resolution yet, so no game result changes.
+  - Tests: `engine/open-ended.test.ts`.
+- **DATA-05:** 32 more spell list names, for 40 in all, all `verified: false`, with no spells.
+  - Sources mix the 1986 and 1993 editions.
+- **DATA-11:** the sample character now has six stats, ST AG CO IG IT PR. "Ap" was dropped, following a quoted
+  rulebook line that MERP has six stats. This is a player's sheet entry, not rules data.
+- **DATA-10:** recorded two leads in `data/experience.json` notes:
+  - The kill-point table is a matrix by character and opponent level.
+  - Travel EP has civilized and sea/air cases.
+  - No values were added. The summary called the kill table "fully confirmed" but supplied only three example
+    cells.
+
+Not used:
+- The suggested critical EP values (A=100 … E=500): the summary itself calls them a GM house rule.
+- "1 EP per hit is confirmed by community practice": that is not a source.
+- The OCR'd *Creatures of Middle-earth* lines: unreadable without the book.
+
+Tests: 243 passing (`npm run check` green). Features: still 30 / 59 passing.
+
+Still needed from the books (unchanged): every table row (AT, CT, FT, BT-1), weapons, the resistance roll table,
+the maneuver tables, all spells, the EP award values, races, professions, the rank progression, creatures, and page
+numbers for everything above.

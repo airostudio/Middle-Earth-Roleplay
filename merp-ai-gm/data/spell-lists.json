@@ -4,20 +4,20 @@
     "categories group spell lists (Open Essence, Mage base lists, ...). realm is 'Essence', 'Channeling' or null.",
     "Spell schema: {id, name, level}. Spells are in ascending level order. PP cost is derived from level (engine/rules.ts: 1 PP per spell level, per the session brief).",
     "List and category names come from the session brief and must be checked against the rulebook; realms are set only where implied by the category name.",
-    "Rows still TODO: every spell, the list names in Open Essence, Open Channeling and Bard, and the remaining base lists of each profession."
+    "Rows still TODO: every spell. List names beyond the original brief's 8 come from secondary web sources (2026-12-11) and are unverified; two editions (1986, 1993) were mixed in those sources."
   ],
   "categories": [
     {
       "id": "open-essence",
       "name": "Open Essence",
       "realm": "Essence",
-      "todo": "TODO: list names not provided in the brief; transcribe from the rulebook."
+      "todo": "List names added from secondary web sources (2026-12-11); check them against the rulebook."
     },
     {
       "id": "open-channeling",
       "name": "Open Channeling",
       "realm": "Channeling",
-      "todo": "TODO: list names not provided in the brief; transcribe from the rulebook."
+      "todo": "List names added from secondary web sources (2026-12-11); check them against the rulebook."
     },
     {
       "id": "mage",
@@ -41,7 +41,7 @@
       "id": "bard",
       "name": "Bard base lists",
       "realm": null,
-      "todo": "TODO: not in the latest brief (listed in DATA-05); transcribe list names and realm."
+      "todo": "List names added from secondary web sources (2026-12-11); check them against the rulebook."
     }
   ],
   "lists": [
@@ -147,6 +147,422 @@
         "page": null
       },
       "todo": "TODO: transcribe every spell (id, name, level) from the rulebook and set source.page; then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "physical-enhancement",
+      "name": "Physical Enhancement",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Physical Enhancement spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "essence-hand",
+      "name": "Essence Hand",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Essence Hand spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "illusions",
+      "name": "Illusions",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Illusions spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "unbarring-ways",
+      "name": "Unbarring Ways",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Unbarring Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "spell-ways",
+      "name": "Spell Ways",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Spell Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "essences-ways",
+      "name": "Essence's Ways",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Essence's Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "spirit-mastery",
+      "name": "Spirit Mastery",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Spirit Mastery spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "essence-perceptions",
+      "name": "Essence Perceptions",
+      "categoryId": "open-essence",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Essence Perceptions spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "detection-mastery",
+      "name": "Detection Mastery",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Detection Mastery spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "sound-light-ways",
+      "name": "Sound/Light Ways",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Sound/Light Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "calm-spirits",
+      "name": "Calm Spirits",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Calm Spirits spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "surface-ways",
+      "name": "Surface Ways",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Surface Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "protections",
+      "name": "Protections",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Protections spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "spell-defense",
+      "name": "Spell Defense",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Spell Defense spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "natures-movement",
+      "name": "Nature's Movement",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Nature's Movement spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "natures-lore",
+      "name": "Nature's Lore",
+      "categoryId": "open-channeling",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Nature's Lore spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "light-law",
+      "name": "Light Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Light Law spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "lofty-bridge",
+      "name": "Lofty Bridge",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Lofty Bridge spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "water-law",
+      "name": "Water Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Water Law spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "living-change",
+      "name": "Living Change",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Living Change spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "wind-law",
+      "name": "Wind Law",
+      "categoryId": "mage",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Wind Law spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "plant-mastery",
+      "name": "Plant Mastery",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Plant Mastery spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "direct-channeling",
+      "name": "Direct Channeling",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Direct Channeling spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "animal-mastery",
+      "name": "Animal Mastery",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Animal Mastery spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "purifications",
+      "name": "Purifications",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Purifications spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "creations",
+      "name": "Creations",
+      "categoryId": "animist",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Creations spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "natures-guises",
+      "name": "Nature's Guises",
+      "categoryId": "ranger",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Nature's Guises spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "natures-ways",
+      "name": "Nature's Ways",
+      "categoryId": "ranger",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Nature's Ways spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "controlling-songs",
+      "name": "Controlling Songs",
+      "categoryId": "bard",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Controlling Songs spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "item-lore",
+      "name": "Item Lore",
+      "categoryId": "bard",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Item Lore spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "lore",
+      "name": "Lore",
+      "categoryId": "bard",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Lore spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
+      "spells": []
+    },
+    {
+      "id": "sound-control",
+      "name": "Sound Control",
+      "categoryId": "bard",
+      "verified": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "Sound Control spell list",
+        "page": null
+      },
+      "todo": "TODO: name taken from secondary web sources (gathered 2026-12-11), not the rulebook. Check the name, transcribe every spell (id, name, level), set source.page, then set verified to true.",
       "spells": []
     }
   ]

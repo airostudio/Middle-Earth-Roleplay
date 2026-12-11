@@ -50,7 +50,7 @@ describe('character sheet (UI-01)', () => {
     render(<CharacterSheet character={SAMPLE_CHARACTER} onChange={() => undefined} gameData={data} />);
     const stats = within(screen.getByRole('table', { name: 'Stats' })).getAllByRole('row').map((r) => r.textContent);
     // Fixture BT-1: 11–89 → 0, 90–99 → +5.
-    expect(stats).toEqual(['StatValueBonus (BT-1)', 'St90+5', 'Ag77+0', 'Co85+0', 'Ig60+0', 'It72+0', 'Pr68+0', 'Ap70+0']);
+    expect(stats).toEqual(['StatValueBonus (BT-1)', 'ST90+5', 'AG77+0', 'CO85+0', 'IG60+0', 'IT72+0', 'PR68+0']);
     expect(screen.getByTestId('level').textContent).toBe('1');
     expect(screen.getByText('12,500 EP (next level at 20,000)')).toBeTruthy();
     expect(screen.getByTestId('hits').textContent).toBe('0 taken of 52');
@@ -62,7 +62,7 @@ describe('character sheet (UI-01)', () => {
   it('marks values the engine cannot compute yet instead of guessing them', () => {
     render(<CharacterSheet character={SAMPLE_CHARACTER} onChange={() => undefined} />);
     const bonusCells = within(screen.getByRole('table', { name: 'Stats' })).getAllByTitle('BT-1 rows are not transcribed yet (DATA-04).');
-    expect(bonusCells).toHaveLength(7);
+    expect(bonusCells).toHaveLength(6);
     expect(within(screen.getByRole('table', { name: 'Skills' })).getAllByTitle(/skill rank bonus progression/)).toHaveLength(4);
     expect(screen.getByTitle(/OB and DB are derived values/)).toBeTruthy();
     expect(screen.getByText('Path Mastery')).toBeTruthy(); // list name from the shipped /data
@@ -204,7 +204,7 @@ describe('narration panel (UI-05)', () => {
     expect(api.requests.at(-1)?.narrative).toEqual({
       recentScenes: [story.narrativeText, story.narrativeText, story.narrativeText],
       location: 'The Misty Mountains', activeNpcs: ['Gimli', 'Legolas'],
-      characters: [{ name: 'Beren', stats: { St: 90, Ag: 77, Co: 85, Ig: 60, It: 72, Pr: 68, Ap: 70 } }],
+      characters: [{ name: 'Beren', stats: { ST: 90, AG: 77, CO: 85, IG: 60, IT: 72, PR: 68 } }],
     });
     expect(api.requests[0]?.narrative.recentScenes).toEqual([]);
   });

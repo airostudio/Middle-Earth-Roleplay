@@ -11,6 +11,7 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 
 - [x] ENG-01 · d100 roll with cryptographic randomness — integer 1–100 from an injected crypto-backed `RandomSource` (`crypto.getRandomValues`, unbiased); a seeded source reproduces sequences in tests — status: passing
 - [ ] ENG-02 · Open-ended d100 roll — high/low open-ended rerolls per MERP 2nd Ed. rules (ranges verified against the rulebook), with each sub-roll in the audit record — status: failing
+  - Note (2026-12-11, Session 8c): `resolveOpenEnded` / `rollOpenEnded` in `engine/dice.ts` implement the mechanism (high: reroll and add while the reroll stays high; low: reroll and subtract while the reroll comes up high), with thresholds as parameters (`OPEN_ENDED_THRESHOLDS` in `engine/rules.ts`, provisionally 96 / 05). Tested in `engine/open-ended.test.ts`. Still failing: secondary sources disagree (high from 95 or 96; low up to 04 or 05) and there is no rulebook page. Not yet wired into maneuvers or attacks, and sub-rolls are not yet in the audit.
 - [x] ENG-03 · Roll audit record — every roll returns an immutable record (id, purpose, raw rolls, modifiers, total) that serializes and deserializes losslessly — status: passing
   - Note (2026-12-11): `resolveAttack` results carry `audit` entries (purpose, roll, modifiers, total, table, row, result). Still failing: plain `rollD100` returns a number, and entries have no id.
   - Note (2026-12-11, Session 5): `engine/audit.ts`. Every resolution that consumes a roll (attack, critical, fumble, maneuver, spell learning) returns frozen `RollAuditEntry` records with an id from an injected `IdSource` (crypto UUIDs by default). `parseRollAuditEntry` restores them from JSON and rejects tampered totals (`engine/audit.test.ts`). `rollD100` remains a bare primitive: a roll is audited when a resolution consumes it. Open-ended sub-rolls will be added with ENG-02.
@@ -101,6 +102,7 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] DATA-04 · Stat bonus table BT-1 (JSON) — full table with source citation, passes ENG-15 validation — status: failing
 - [ ] DATA-05 · Spell lists (Open Essence, Open Channeling, Mage, Animist, Ranger, Bard) (JSON) — each list's spells by level with PP cost and effect fields, source-cited — status: failing
   - Note (2026-12-11): `data/spell-lists.json` holds the schema, 6 categories and 8 list headers (Fire/Ice/Earth Law; Blood, Bone/Muscle, Organ Ways; Path Mastery; Moving Ways). **All spells are TODO**, as are the Open Essence, Open Channeling and Bard list names. No rulebook was available.
+  - Note (2026-12-11, Session 8c): All 40 list names (Open Essence 8, Open Channeling 8, Mage 8, Animist 8, Ranger 4, Bard 4) added from secondary web sources gathered by an outside helper. Every list is `verified: false` with no spells. Those sources mix the 1986 and 1993 editions.
 - [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
   - Note (2026-12-11): `data/creatures.json` holds the schema only. **All creatures are TODO** (the brief asked for ≥10 from *Creatures of Middle-earth*; the book wasn't available).
 - [ ] DATA-07 · Weapon definitions (JSON) — each weapon maps to its attack table, critical table (and fumble range once ENG-06 exists), source-cited, passes ENG-15 validation; `data/weapons.json` exists with schema only — status: failing
@@ -108,7 +110,9 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] DATA-08 · Resistance roll table (JSON) — attack level × target level → RR target, source-cited, passes ENG-15 validation — status: failing
 - [ ] DATA-09 · Maneuver tables (JSON) — static and moving maneuver result bands with source citations; confirms the success threshold and difficulty modifiers in `engine/rules.ts` — status: failing
 - [ ] DATA-10 · Experience point award tables (JSON) — critical, kill, maneuver and spell EP values in `data/experience.json`, source-cited — status: failing
+  - Note (2026-12-11, Session 8c): Leads from secondary sources, not values: the kill point table is a character-level by opponent-level matrix (+50 EP per opponent level above 10), so `killPoints` will need a two-key shape; travel EP has a civilized (x1/2) and a sea/air (1 per 10 miles) case the engine lacks. Recorded in `data/experience.json` notes. No table values were supplied: the helper's "fully confirmed" kill table gave three example cells, not the table.
 - [ ] DATA-11 · Character creation data (JSON) — races, professions and the skill rank bonus progression, source-cited, passes ENG-15 validation — status: failing
+  - Note (2026-12-11, Session 8c): A secondary source quotes the rulebook: six stats, Strength (ST), Agility (AG), Constitution (CO), Intelligence (IG), Intuition (IT), Presence (PR). The sample character now uses these (Ap dropped). Skill bonus = rank bonus + stat bonus + profession bonus + item + special (same source). Races, professions and the rank progression are still missing.
 
 ## PLATFORM (`/api`, `/campaigns`, Vercel)
 

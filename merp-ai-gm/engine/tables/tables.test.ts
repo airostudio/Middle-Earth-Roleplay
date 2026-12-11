@@ -128,9 +128,11 @@ describe('table data validation', () => {
 
 describe('spell list, creature and experience data validation', () => {
   it('validates the shipped files', () => {
-    expect([...DEFAULT_GAME_DATA.spellLists.lists.keys()]).toEqual([
-      'fire-law', 'ice-law', 'earth-law', 'blood-ways', 'bone-muscle-ways', 'organ-ways', 'path-mastery', 'moving-ways',
-    ]);
+    const lists = [...DEFAULT_GAME_DATA.spellLists.lists.values()];
+    expect(lists).toHaveLength(40);
+    expect(lists.every((l) => !l.verified && l.spells.length === 0)).toBe(true); // names only; every spell still TODO
+    const perCategory = Object.fromEntries([...DEFAULT_GAME_DATA.spellLists.categories.keys()].map((c) => [c, lists.filter((l) => l.categoryId === c).length]));
+    expect(perCategory).toEqual({ 'open-essence': 8, 'open-channeling': 8, mage: 8, animist: 8, ranger: 4, bard: 4 });
     expect([...DEFAULT_GAME_DATA.spellLists.categories.keys()]).toEqual(['open-essence', 'open-channeling', 'mage', 'animist', 'ranger', 'bard']);
     expect(DEFAULT_GAME_DATA.creatures.size).toBe(0);
     expect(DEFAULT_GAME_DATA.experienceAwards).toMatchObject({ verified: false, criticalPoints: null, killPoints: null, maneuverPoints: null, spellPoints: null });
