@@ -38,14 +38,17 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 
 ## GM CONTROLLER (`/gm-controller`)
 
-- [ ] GM-01 · Personality vector schema (6 traits, 0.0–1.0) — Strictness, Patience, Humor, Lethality, Improvisation, Fairness; the validator rejects missing traits and values outside [0, 1] — status: failing
-- [ ] GM-02 · Preset: Hardnosed Rules-Lawyer (Strictness 0.95, Patience 0.3, Humor 0.1, Lethality 0.9, Improvisation 0.2, Fairness 0.95) — preset exported with exactly these values and passes GM-01 validation — status: failing
-- [ ] GM-03 · Preset: Jovial Physics-Bender (Strictness 0.2, Patience 0.8, Humor 0.9, Lethality 0.3, Improvisation 0.9, Fairness 0.5) — preset exported with exactly these values and passes GM-01 validation — status: failing
-- [ ] GM-04 · Preset: Matter-of-Fact Chronicler (Strictness 0.7, Patience 0.6, Humor 0.2, Lethality 0.6, Improvisation 0.4, Fairness 0.8) — preset exported with exactly these values and passes GM-01 validation — status: failing
-- [ ] GM-05 · Controller function: takes engine result + personality → returns narration directive — pure and deterministic; the directive carries tone, verbosity and roll-visibility fields derived from the traits — status: failing
-- [ ] GM-06 · Lethality override: if Lethality < 0.4 and result is "death", return nearest "incapacitated" result instead — emits a separate `outcomeAdjustment` and leaves the original engine result intact and logged (see CLAUDE.md) — status: failing
-- [ ] GM-07 · Fairness flag: if Fairness > 0.8, log all dice rolls visibly to player — directive marks every roll visible when Fairness > 0.8; at ≤ 0.8 rolls stay in the audit trail but may be hidden — status: failing
-- [ ] GM-08 · Engine-result immutability guard — a test passes deep-frozen engine results through every controller path and asserts no mutation or thrown write — status: failing
+- [x] GM-01 · Personality vector schema (6 traits, 0.0–1.0) — Strictness, Patience, Humor, Lethality, Improvisation, Fairness; the validator rejects missing traits and values outside [0, 1] — status: passing
+- [x] GM-02 · Preset: Hardnosed Rules-Lawyer (Strictness 0.95, Patience 0.3, Humor 0.1, Lethality 0.9, Improvisation 0.2, Fairness 0.95) — preset exported with exactly these values and passes GM-01 validation — status: passing
+- [x] GM-03 · Preset: Jovial Physics-Bender (Strictness 0.2, Patience 0.8, Humor 0.9, Lethality 0.3, Improvisation 0.9, Fairness 0.5) — preset exported with exactly these values and passes GM-01 validation — status: passing
+- [x] GM-04 · Preset: Matter-of-Fact Chronicler (Strictness 0.7, Patience 0.6, Humor 0.2, Lethality 0.6, Improvisation 0.4, Fairness 0.8) — preset exported with exactly these values and passes GM-01 validation — status: passing
+- [x] GM-05 · Controller function: takes engine result + personality → returns narration directive — pure and deterministic; the directive carries tone, verbosity and roll-visibility fields derived from the traits — status: passing
+  - Note (2026-12-11): `processEngineResult(engineResult, personality, context)` in `gm-controller/controller.ts`. Tone/verbosity/intervention rules and thresholds are in `THRESHOLDS` and documented in CHANGELOG Session 4.
+- [x] GM-06 · Lethality override: if Lethality < 0.4 and result is "death", return nearest "incapacitated" result instead — emits a separate `outcomeAdjustment` and leaves the original engine result intact and logged (see CLAUDE.md) — status: passing
+  - Note (2026-12-11): picks the nearest lower non-fatal row that incapacitates (then any lower non-fatal, then the same searches upward); if no row qualifies, the engine result stands. Applies to attack criticals only: fumble tables don't exist yet. The override log line follows the fairness rule (player log if fairness > 0.8, else GM-only).
+- [x] GM-07 · Fairness flag: if Fairness > 0.8, log all dice rolls visibly to player — directive marks every roll visible when Fairness > 0.8; at ≤ 0.8 rolls stay in the audit trail but may be hidden — status: passing
+  - Note (2026-12-11): the rule is strictly > 0.8, so the Matter-of-Fact Chronicler (fairness exactly 0.8) keeps its audit GM-only.
+- [x] GM-08 · Engine-result immutability guard — a test passes deep-frozen engine results through every controller path and asserts no mutation or thrown write — status: passing
 - [ ] GM-09 · Narration prompt builder — turns a directive + engine result into an LLM prompt; the engine numbers appear verbatim and the prompt forbids changing outcomes — status: failing
 - [ ] GM-10 · Narration endpoint `POST /api/narrate` — Vercel Function that validates structured input (engine result + directive), builds the prompt server-side (GM-09), calls the LLM with a server-only key, and returns narration text only; rejects free-form prompts and malformed bodies with 400 — status: failing
 

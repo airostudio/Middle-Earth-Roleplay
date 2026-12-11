@@ -140,3 +140,56 @@ open-ended rolls for maneuvers (ENG-02).
 
 Features flipped: **ENG-08 → passing, ENG-13 → passing.** ENG-09, ENG-10, ENG-11, ENG-12 and ENG-15 have code and tests
 but stay failing for the reasons in their notes; DATA-05 and DATA-06 have schema only. Features: 3 / 42 passing.
+
+## 2026-12-11 — Session 4: GM personality controller
+
+Correction to this session's brief: the engine is **not** complete. 3 / 42 features were passing before this session
+(ENG-01, 08, 13). Combat, criticals and fumbles still wait on table data, and fumble lookup (ENG-06) doesn't exist.
+The controller was built and tested against engine results from the synthetic fixtures.
+
+Engine additions (types only, no rules logic):
+- `engine/results.ts`: `EngineResult`, a tagged union of `attack`, `fumble`, `maneuver`, `spell-cast` and
+  `spell-learning`. Also `FumbleResult`, the contract ENG-06 must fulfil (it reuses the critical effect fields).
+
+Implemented (`gm-controller/`):
+- `personality.ts`: the `PersonalityVector` interface; `parsePersonality(unknown)`, which rejects missing or unknown
+  traits, values outside [0, 1], NaN and non-numbers; the frozen presets `RULES_LAWYER`, `PHYSICS_BENDER` and
+  `CHRONICLER` with the brief's exact values; and `PRESETS`.
+- `mechanical-text.ts`: `formatMechanicalText(engineResult)`. It renders the engine's own numbers and audit entries.
+  It's independent of personality, and tests check it's identical for every preset.
+- `lethality.ts`: `findMercifulCritical`. It picks the nearest lower non-fatal row that incapacitates
+  (incapacitated or unconscious), then any lower non-fatal row, then the same two searches upward. If none qualifies
+  it returns null and the engine result stands.
+- `controller.ts`: `processEngineResult(engineResult, personality, context)` returns a `NarrationDirective`: `tone`,
+  `verbosity`, `intervention`, `instruction`, `mechanicalText`, `playerVisibleAudit`, `outcomeAdjustment` and
+  `log { player, gmOnly }`. The rules, in priority order:
+  - tone: a fatal outcome as presented → ominous; humor > 0.6 → comedic; strictness ≥ 0.8 → clinical; a critical →
+    dramatic; otherwise matter-of-fact.
+  - verbosity: patience < 0.4 → terse; patience ≥ 0.7 or improvisation ≥ 0.7 → flourished; otherwise normal.
+  - intervention: lethality override → soften; humor > 0.6 on a fumble or critical → exaggerate (description only);
+    improvisation ≥ 0.7 with strictness < 0.8 on a failure → redirect; otherwise none.
+  - lethality < 0.4 on a fatal critical → `outcomeAdjustment { reason, from, to }` plus the log line "GM
+    intervention: lethality override. Original result: … Presented result: …". The engine result and
+    `mechanicalText` keep the death.
+  - fairness > 0.8 → audit entries go to `log.player`; otherwise to `log.gmOnly`.
+  - fumble with humor > 0.6 → "Describe this fumble as embarrassing or absurd. The character is not seriously hurt
+    unless the table says so."; otherwise "Describe this fumble matter-of-factly."
+  - every instruction ends with "Never change, add or remove hits, effects or outcomes. Outcome to narrate:" followed
+    by the mechanical text, or by the presented outcome when the override applies.
+- CLAUDE.md: the lethality-override audit entry now follows the fairness visibility rule (the brief hides all audit
+  entries when fairness ≤ 0.8).
+
+Tests: 135 passing (45 new). They cover a preset × {successful attack, critical hit, fumble, fatal critical} matrix
+checking tone, verbosity, intervention and the audit flag, plus threshold boundaries (lethality 0.39/0.4,
+fairness 0.8/0.81, humor 0.6/0.61), log routing, the override fallbacks and context validation. The deep-freeze
+immutability guard runs every result kind through every preset; an injected mutation was confirmed to make it fail.
+
+Design decisions to review:
+- The Matter-of-Fact Chronicler has fairness exactly 0.8, so with the brief's strict "> 0.8" its rolls are GM-only.
+- The game-state layer must apply `outcomeAdjustment.to` (not the engine's critical) when an override is present.
+  The directive only reports it.
+- The lethality override covers attack criticals only. Fatal fumbles can't be softened until fumble tables exist.
+
+Not done (later sessions): GM-09 prompt builder, GM-10 `/api/narrate`. No LLM is called.
+
+Features flipped: **GM-01 … GM-08 → passing.** Features: 11 / 42 passing.

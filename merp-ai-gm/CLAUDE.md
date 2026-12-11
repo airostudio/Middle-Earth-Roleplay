@@ -122,8 +122,9 @@ must be:
 1. a **deterministic, pure** function of (engine result, personality vector), with no LLM involved;
 2. **non-mutating**: the original engine result stays intact, and the controller emits a separate
    `outcomeAdjustment { from, to, reason: 'lethality-override' }`;
-3. **always recorded** in the audit trail, so the player can see the engine said "death" and the GM
-   showed mercy.
+3. **always recorded** in the audit trail as "GM intervention: lethality override. Original result: … Presented
+   result: …". Like every audit entry, it goes to the player's log when fairness > 0.8, otherwise to the
+   GM-only log. `mechanicalText` always shows the engine's original (fatal) result.
 
 No other adjustment of outcomes is allowed. Add a new one only if the user explicitly asks.
 
