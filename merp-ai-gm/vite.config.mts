@@ -1,11 +1,15 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 
-const apiDir = fileURLToPath(new URL('./api', import.meta.url));
+const projectDir = fileURLToPath(new URL('.', import.meta.url));
+const apiDir = path.join(projectDir, 'api');
+
+/** Server-only variables the dev API may read from .env / .env.local (never exposed to the browser bundle). */
+const SERVER_ENV_PREFIXES = ['OPENAI_'];
 
 type WebHandler = (request: Request) => Response | Promise<Response>;
 
@@ -25,6 +29,9 @@ function vercelApiDev(): Plugin {
     name: 'merp-vercel-api-dev',
     apply: 'serve',
     configureServer(server) {
+      // Vercel injects these in production; locally they come from .env.local in the project folder.
+      const env = loadEnv(server.config.mode, projectDir, SERVER_ENV_PREFIXES);
+      for (const [key, value] of Object.entries(env)) process.env[key] ??= value;
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
         if (!url.pathname.startsWith('/api/')) {
@@ -32,6 +39,7 @@ function vercelApiDev(): Plugin {
           return;
         }
         const name = url.pathname.slice('/api/'.length);
+        // Underscore paths (api/_lib) are helpers, not routes, as on Vercel; the regex below rejects them.
         const method = (req.method ?? 'GET').toUpperCase();
         void (async () => {
           try {

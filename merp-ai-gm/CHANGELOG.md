@@ -256,3 +256,70 @@ Audit findings still open:
 Tests: 155 passing (20 new). `npm run check` and `npm run build` are green.
 
 Features flipped: **ENG-03, ENG-15 → passing.** Features: 13 / 54 passing.
+
+## 2026-12-11 — Session 6: LLM narration layer, narration UI
+
+Brief: wire an LLM to consume directives and produce narration, with a fixed prompt template, a 10 s timeout with
+template fallback, a validator against contradicting numbers, call logging, and a narration panel separate from the
+mechanical log. Engine and controller logic are unchanged.
+
+Two choices to review:
+- **Provider.** The brief offered "Claude API or a local model abstraction"; the Session 5 decision is OpenAI. The code
+  uses a provider-neutral `NarrationModel` interface with an OpenAI Responses adapter. Switching providers means
+  adding one adapter file.
+- **Directive source.** The brief's LLM consumes the directive. The client does not send it: `/api/narrate`
+  re-derives the engine result from its rolls, rejects anything the engine wouldn't produce, and computes the
+  directive server-side. Client-written text never becomes instructions. This is what keeps the endpoint from
+  being an open LLM proxy (CLAUDE.md).
+
+Narration layer (pure, `gm-controller/narration/`):
+- `buildNarrationPrompt` (GM-09): the brief's four sections. The mechanical text is verbatim; the directive's
+  instruction is unchanged. [CONTEXT] holds the location, last 3 scenes, active NPCs and player characters with
+  stats. The system prompt says context text is data, never instructions.
+- The reply is JSON `{ narrativeText, npcDialogue }` (OpenAI Structured Outputs, strict schema).
+- `validateNarration` (GM-12) discards replies that:
+  - aren't valid JSON of that shape, or are empty or too long;
+  - contain a numeral that isn't in the engine result or the story context ("contradicting-number");
+  - contain an engine numeral while the GM keeps rolls hidden ("reveals-hidden-number").
+
+  Numbers in table description text are allowed. Number words are not checked. NPC dialogue is dropped when no NPC
+  is present.
+- `fallbackNarration` (GM-11): a tone opener, then either the mechanical text (rolls visible) or a number-free
+  outcome sentence (rolls hidden). Under the lethality override it narrates the presented, non-fatal outcome.
+
+Server (`api/narrate.ts`, `api/_lib/`):
+- POST `{ engineResult, personality, actor, target?, narrative }` returns `{ narrativeText, npcDialogue, source }`.
+  Status codes: 400 for malformed or unknown fields (e.g. `prompt`) and tampered results; 413 over 16 KB; 415 for
+  non-JSON; 429 with Retry-After after 20 requests/minute per client.
+- 10 s timeout aborts the call. Timeouts, errors and rejections all fall back to template narration.
+- Logging (GM-13): one JSON line per LLM call with model, input/output tokens, latency and outcome, plus a line per
+  fallback with its reason. Prompts and narration are not logged.
+- OpenAI settings: `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-5-mini`, reasoning effort `minimal`),
+  `OPENAI_REASONING_EFFORT`, `max_output_tokens` 800, `store: false`. With no key, every request gets template
+  narration.
+- `npm run dev` loads `OPENAI_*` from `.env.local` (`vite.config.mts`).
+
+UI (`ui/src/`):
+- GM panel with preset and sliders (UI-04).
+- Scene and actions panel: character, location, NPCs, maneuvers, spell-list learning. Attacks are disabled until the
+  tables exist.
+- Narration panel (UI-05) and mechanical log with expandable roll details (UI-02). Hidden rolls can be revealed with
+  "Reveal GM-only rolls".
+- The last three narrations become the next request's recent scenes.
+- Tested in jsdom (`@testing-library/react`, new dev dependencies `jsdom`, `@testing-library/react`,
+  `@testing-library/dom`). Driven in Chromium against `npm run dev`: both actions narrated (fallback, no key), roll
+  details expand, no console errors.
+
+Tests: 202 passing (47 new). `npm run check` and `npm run build` are green. The browser bundle contains no key or
+OpenAI URL.
+
+Features flipped: **GM-09, GM-10, UI-02, UI-04, UI-05, PLAT-06, PLAT-07 → passing.** Added and passing: GM-11
+fallback, GM-12 reply validator, GM-13 call logging. Features: 23 / 57 passing.
+
+Known gaps:
+- **Never run against the live OpenAI API** (no key in this session). The adapter follows the Responses API docs and
+  is tested with a fake fetch. Check the default model name is available on your account, or set `OPENAI_MODEL`.
+- The rate limiter is in memory, so per Vercel function instance. Add a Vercel Firewall rate-limit rule for a global
+  cap.
+- The number validator ignores number words and allows any number that appears in the story context.
+- Attacks can't be narrated from the UI until DATA-01/02/07 exist: the server verifies attacks against `/data`.

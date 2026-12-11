@@ -15,3 +15,4 @@ export {
   processEngineResult, THRESHOLDS, FUMBLE_COMEDIC_INSTRUCTION, FUMBLE_PLAIN_INSTRUCTION,
   type GameContext, type NarrationDirective, type Tone, type Verbosity, type Intervention,
 } from './controller';
+export * from './narration';

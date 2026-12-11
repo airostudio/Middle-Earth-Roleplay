@@ -37,7 +37,7 @@ export default tseslint.config(
     // GM controller consumes engine results; it must never reach into UI, API or persistence.
     files: ['gm-controller/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['node:*', 'react', '../ui/*', '../api/*', '../campaigns/*'] }],
+      'no-restricted-imports': ['error', { patterns: ['node:*', 'react', '../ui/*', '../api/*', '../campaigns/*', '../../ui/*', '../../api/*', '../../campaigns/*'] }],
     },
   },
   {
@@ -45,7 +45,7 @@ export default tseslint.config(
     files: ['api/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['react', '../ui/*', '../campaigns/*'] }],
+      'no-restricted-imports': ['error', { patterns: ['react', '../ui/*', '../campaigns/*', '../../ui/*', '../../campaigns/*'] }],
     },
   },
   {

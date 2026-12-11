@@ -27,8 +27,11 @@ must always be able to check that the dice and tables were applied correctly.
 merp-ai-gm/
   engine/          Deterministic MERP rules: dice, tables, combat, maneuvers, spells, EP/levels. PURE.
   gm-controller/   Personality vector + engine result -> narration directive. Reads results, never alters them.
+    narration/     Pure narration layer: prompt template, LLM reply validator, template fallback, request types.
   ui/              React app (index.html, src/). Calls the server only via fetch('/api/...').
   api/             Vercel Functions. One file per route: api/<name>.ts -> /api/<name>. Server-side secrets live here.
+    _lib/          Server helpers, not routes (Vercel skips `_` paths): LLM interface + OpenAI adapter,
+                   engine-result verification, rate limiting, narration service.
   campaigns/       Save-game persistence code: SQLite-WASM worker, schema, migrations, export/import.
   data/            JSON rules data, one file per table family (see data/README.md)
   vercel.json      Vercel build settings + SPA rewrite.
@@ -71,7 +74,7 @@ npm run check        # typecheck + lint + test — run before marking anything p
   `engine/` and `gm-controller/` with extensionless relative imports. Keep `package.json` **without**
   `"type": "module"`: Vercel bundles the functions, and switching to ESM makes extensionless imports
   fail at runtime.
-- Secrets (e.g. `LLM_API_KEY`) are set in the Vercel project's Environment Variables. **Never** prefix
+- Secrets (`OPENAI_API_KEY`; optional `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT`) are set in the Vercel project's Environment Variables. **Never** prefix
   a secret with `VITE_`, because Vite inlines `VITE_*` variables into the browser bundle.
 
 ## Coding standards
@@ -135,7 +138,10 @@ Settled with the user; don't reopen without asking.
 
 - **Platform:** browser app on Vercel (Electron dropped, Session 1).
 - **Saves:** local per browser (SQLite-WASM + OPFS) with file export/import. No accounts or cloud saves (Session 5).
-- **Narration LLM:** OpenAI, server-side only (Session 5).
+- **Narration LLM:** OpenAI, server-side only (Session 5). Behind a provider-neutral `NarrationModel` interface
+  (`api/_lib/llm.ts`), so another provider or a local model is one adapter file (Session 6).
+- **Narration requests:** the client sends the engine result, personality and story context; the server re-derives
+  the engine result from its rolls and computes the directive itself. Clients never send directive or prompt text (Session 6).
 - **Fairness threshold:** strictly `> 0.8`. The Matter-of-Fact Chronicler (exactly 0.8) keeps rolls GM-only (Session 5).
 - **Lethality-override log:** follows the fairness rule like every other audit entry (Session 5).
 
