@@ -323,3 +323,78 @@ Known gaps:
   cap.
 - The number validator ignores number words and allows any number that appears in the story context.
 - Attacks can't be narrated from the UI until DATA-01/02/07 exist: the server verifies attacks against `/data`.
+
+## 2026-12-11 — Session 7: UI rebuild (character sheet, combat log, dice roller, GM panel, views)
+
+Brief: build the UI components (CharacterSheet, CombatLog, DiceRoller, GMPersonalityPanel, NarrationPanel), a
+three-column layout and player/GM views, in a "period-appropriate but readable" style.
+
+Departures from the brief:
+- **Electron:** the brief said "Electron/React UI". The platform is a browser app on Vercel (Session 1 decision), so
+  this is the browser React app.
+- **"UI directory is empty":** it wasn't (Session 6 had a working UI). The components were rebuilt to the brief.
+- **BT-4:** the brief asked for bonuses from BT-1 and BT-4. BT-4 isn't defined anywhere in this project, so it isn't
+  used.
+- **BT-1:** the shipped BT-1 has no rows, so the sheet shows "n/a" with the reason instead of a bonus.
+- **Other derived values:** skill bonuses, OB/DB and maximum hits/PP need ENG-17 and DATA-11. They're marked "n/a"
+  with footnotes, not calculated in the UI (the brief's own rule: no game logic in the UI).
+- **Access levels:** player and GM views are a header switch. With no accounts (Session 5 decision), this is a
+  presentation mode, not access control.
+
+Engine:
+- **ENG-16 character model** (`engine/character.ts`): `parseCharacter` validates a structural character record.
+  It stores sheet entries and computes no rules.
+
+UI (`ui/src/`):
+- **Design:**
+  - Colors: `#F4EBD0` background, `#2B2118` ink.
+  - Fonts: EB Garamond headings, Crimson Pro body, self-hosted via `@fontsource` because the CSP blocks font CDNs.
+  - 1px solid ink borders, no shadows or textures.
+  - Monochrome 1.5px line icons as inline SVG (`icons.tsx`).
+- **Layout:** a collapsible character sheet on the left. The center has a map placeholder showing the scene, the
+  actions, narration, then the combat log. The right column is GM-only: dice roller, GM personality, scene
+  (location, NPCs).
+- **`CharacterSheet.tsx` (UI-01, still failing):** name and equipment notes are editable; everything else is
+  read-only. Level comes from EP via the engine; stat bonuses come from `lookupStatBonus`. Shows the sample
+  character in `sample-character.ts` until saves exist. Its stat abbreviations should be checked when DATA-11 is
+  transcribed.
+- **`CombatLog.tsx` (UI-02):**
+  - Each line reads `[HH:MM:SS] actor · action → result`, timestamped by the UI, never by the engine.
+  - Entries expand to the full breakdown when audit is visible.
+  - When this GM hides rolls, the player sees outcome words only, with no numbers and no breakdown.
+  - GM view always shows everything.
+- **`DiceRoller.tsx` (UI-03):** `rollD100WithModifier` from the engine, a 300 ms tumble with no fake numbers (no
+  animation when reduced motion is set), a large result and "Roll: n. Modifier: ±m. Total: t." lines.
+- **`GMPersonalityPanel.tsx` (UI-04):** Hardnosed / Jovial / Chronicler buttons, the current preset name (or
+  "Custom"), six sliders.
+- **`NarrationPanel.tsx` (UI-05):** italic, no border, own scroll.
+- **UI-07 (new):** player and GM views.
+
+What renders (checked in Chromium against `npm run dev`, 1440×1000, at 1× and 2×, no console errors or warnings):
+- Player view: [docs/screenshots/session-7-player-view.png](docs/screenshots/session-7-player-view.png).
+  - The GM column is absent.
+  - With the default Chronicler (fairness 0.8) the log reads "[time] Beren · Static maneuver (medium) → failure" with
+    no numbers, and a note that this GM keeps rolls hidden.
+  - Narration is italic template text (no OpenAI key here).
+- GM view: [docs/screenshots/session-7-gm-view.png](docs/screenshots/session-7-gm-view.png).
+  - A +15 roll showed the tumble class, then e.g. "Roll: 49. Modifier: +15. Total: 64." with 64 large on the die.
+  - Pressing Hardnosed showed "Current: Hardnosed Rules-Lawyer".
+  - The log showed totals and margins for every entry, and the newest entry expanded to its audit table.
+- Computed styles confirmed: background `rgb(244, 235, 208)`, text `rgb(43, 33, 24)`, EB Garamond and Crimson Pro
+  loaded, every bordered panel `1px solid rgb(43, 33, 24)`, no `box-shadow` on any element, narration italic with
+  no border and `overflow-y: auto`, all icon strokes 1.5.
+- Fixed during the check:
+  - GM slider values overflowed their panel.
+  - The missing-value dash looked like an underscore; it's now "n/a".
+  - The map placeholder border was dashed; it's now solid as briefed.
+
+Tests: 211 passing (component tests in jsdom with scripted dice and fixture data, plus ENG-16). `npm run check` and
+`npm run build` are green.
+
+Features flipped: **ENG-16, UI-03 → passing**; added and passing: **UI-07**. UI-02, UI-04 and UI-05 were rebuilt
+and pass again. UI-01 stays failing (BT-1 rows, ENG-17). Features: 26 / 58 passing.
+
+Known gaps:
+- No saves yet (PLAT-02): the character, dice history and log reset on reload.
+- The player/GM switch is not access control.
+- Hits and PP on the sheet don't change from play yet (ENG-18).

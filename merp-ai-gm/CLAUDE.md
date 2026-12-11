@@ -34,6 +34,7 @@ merp-ai-gm/
                    engine-result verification, rate limiting, narration service.
   campaigns/       Save-game persistence code: SQLite-WASM worker, schema, migrations, export/import.
   data/            JSON rules data, one file per table family (see data/README.md)
+  docs/            Screenshots referenced from CHANGELOG.md.
   vercel.json      Vercel build settings + SPA rewrite.
   CLAUDE.md        This file.
   FEATURES.md      Feature checklist — the source of truth for what is done.
