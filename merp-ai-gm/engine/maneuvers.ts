@@ -1,3 +1,4 @@
+import { createAuditEntry, cryptoIdSource, type IdSource, type RollAuditEntry } from './audit';
 import { rollD100 } from './dice';
 import { assertD100, assertInteger, EngineError } from './errors';
 import { cryptoRandomSource, type RandomSource } from './random';
@@ -32,10 +33,11 @@ export interface ManeuverResult {
   readonly margin: number;
   /** The failure consequence for a failed moving maneuver; otherwise null. */
   readonly consequence: string | null;
+  readonly audit: readonly RollAuditEntry[];
 }
 
 /** Pure maneuver resolution: d100 + skill bonus + difficulty (+ other modifiers) vs. the success threshold. */
-export function resolveManeuver(input: ManeuverInput): ManeuverResult {
+export function resolveManeuver(input: ManeuverInput, options: { readonly ids?: IdSource } = {}): ManeuverResult {
   assertD100(input.roll, 'roll');
   assertInteger(input.skillBonus, 'skillBonus');
   if (!isManeuverDifficulty(input.difficulty)) {
@@ -54,6 +56,11 @@ export function resolveManeuver(input: ManeuverInput): ManeuverResult {
   ];
   const total = input.roll + modifiers.reduce((sum, m) => sum + m.value, 0);
   const success = total > MANEUVER_SUCCESS_ABOVE;
+  const consequence = !success && input.kind === 'moving' ? input.failureConsequence ?? null : null;
+  const audit = Object.freeze([createAuditEntry(options.ids ?? cryptoIdSource, {
+    purpose: 'maneuver', roll: input.roll, modifiers, table: null, row: null,
+    result: `${success ? 'success' : 'failure'} (total ${total} vs > ${MANEUVER_SUCCESS_ABOVE})${consequence === null ? '' : `; ${consequence}`}`,
+  })]);
   return {
     kind: input.kind,
     roll: input.roll,
@@ -64,20 +71,21 @@ export function resolveManeuver(input: ManeuverInput): ManeuverResult {
     total,
     success,
     margin: total - MANEUVER_SUCCESS_ABOVE,
-    consequence: !success && input.kind === 'moving' ? input.failureConsequence ?? null : null,
+    consequence,
+    audit,
   };
 }
 
-type ManeuverOptions = Omit<ManeuverInput, 'kind' | 'roll' | 'skillBonus' | 'difficulty'> & { readonly random?: RandomSource };
+type ManeuverOptions = Omit<ManeuverInput, 'kind' | 'roll' | 'skillBonus' | 'difficulty'> & { readonly random?: RandomSource; readonly ids?: IdSource };
 
 /** Roll and resolve a static maneuver. */
 export function resolveStaticManeuver(skillBonus: number, difficulty: ManeuverDifficulty, options: Omit<ManeuverOptions, 'failureConsequence'> = {}): ManeuverResult {
-  const { random = cryptoRandomSource, ...rest } = options;
-  return resolveManeuver({ kind: 'static', roll: rollD100(random), skillBonus, difficulty, ...rest });
+  const { random = cryptoRandomSource, ids, ...rest } = options;
+  return resolveManeuver({ kind: 'static', roll: rollD100(random), skillBonus, difficulty, ...rest }, ids === undefined ? {} : { ids });
 }
 
 /** Roll and resolve a moving maneuver. */
 export function resolveMovingManeuver(skillBonus: number, difficulty: ManeuverDifficulty, options: ManeuverOptions = {}): ManeuverResult {
-  const { random = cryptoRandomSource, ...rest } = options;
-  return resolveManeuver({ kind: 'moving', roll: rollD100(random), skillBonus, difficulty, ...rest });
+  const { random = cryptoRandomSource, ids, ...rest } = options;
+  return resolveManeuver({ kind: 'moving', roll: rollD100(random), skillBonus, difficulty, ...rest }, ids === undefined ? {} : { ids });
 }

@@ -174,3 +174,30 @@ describe('spell list, creature and experience data validation', () => {
     expectInvalid((raw) => { raw.experience['spellPoints'] = [{ min: null, max: null, points: -1 }]; }, /points: must be ≥ 0/);
   });
 });
+
+describe('fumble, bonus and weapon-fumble validation', () => {
+  it('validates the shipped fumble and bonus files', () => {
+    expect([...DEFAULT_GAME_DATA.fumbleTables.keys()]).toEqual(['FT-1', 'FT-2', 'FT-3', 'FT-4']);
+    expect([...DEFAULT_GAME_DATA.bonusTables.keys()]).toEqual(['BT-1']);
+    for (const t of [...DEFAULT_GAME_DATA.fumbleTables.values(), ...DEFAULT_GAME_DATA.bonusTables.values()]) {
+      expect(t.verified).toBe(false);
+      expect(t.todo).toMatch(/TODO/);
+    }
+  });
+
+  it('rejects bad fumble and bonus rows', () => {
+    const fumbleRows = (raw: ReturnType<typeof fixtureRaw>): Record<string, unknown>[] => raw.fumbleTables.tables[0]?.['rows'] as Record<string, unknown>[];
+    expectInvalid((raw) => { fumbleRows(raw)[1] = { min: 30, max: 90, description: 'x', effects: {} }; }, /overlaps or precedes/);
+    expectInvalid((raw) => { fumbleRows(raw)[0] = { min: null, max: 40, description: 'x', effects: { extraHits: -2 } }; }, /extraHits: must be ≥ 0/);
+    const bonusRows = (raw: ReturnType<typeof fixtureRaw>): Record<string, unknown>[] => raw.bonusTables.tables[0]?.['rows'] as Record<string, unknown>[];
+    expectInvalid((raw) => { bonusRows(raw)[1] = { min: 11, max: 89, bonus: 'zero' }; }, /bonus: expected an integer/);
+    expectInvalid((raw) => { bonusRows(raw)[2] = { min: 91, max: 99, bonus: 5 }; }, /gap between 11–89 and 91–99/);
+  });
+
+  it('checks weapon fumble fields', () => {
+    const axe = (raw: ReturnType<typeof fixtureRaw>): Record<string, unknown> => raw.weapons.weapons[1] ?? {};
+    expectInvalid((raw) => { axe(raw)['fumbleTableId'] = 'FT-9'; }, /unknown fumble table "FT-9"/);
+    expectInvalid((raw) => { axe(raw)['fumbleTableId'] = null; }, /fumbleMax and fumbleTableId must both be set or both be null/);
+    expectInvalid((raw) => { axe(raw)['fumbleMax'] = 0; }, /fumbleMax: must be 1–100 or null/);
+  });
+});

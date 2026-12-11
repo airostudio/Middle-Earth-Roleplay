@@ -1,4 +1,4 @@
-import { DEFAULT_GAME_DATA, type EngineResult, type EngineResultKind, type GameData } from '../engine';
+import { DEFAULT_GAME_DATA, type EngineResult, type EngineResultKind, type FumbleResult, type GameData } from '../engine';
 import { GmControllerError } from './errors';
 import { findMercifulCritical, isFatal, LETHALITY_OVERRIDE_BELOW, type OutcomeAdjustment, type PresentedCritical } from './lethality';
 import { describeEffects, mechanicalLines } from './mechanical-text';
@@ -74,9 +74,16 @@ function validateContext(context: GameContext): void {
   }
 }
 
+/** A fumble, whether reported on its own or inside an attack result. */
+function fumbleOf(r: EngineResult): FumbleResult | null {
+  if (r.kind === 'fumble') return r.result;
+  if (r.kind === 'attack') return r.result.fumble;
+  return null;
+}
+
 function isFailure(r: EngineResult): boolean {
   switch (r.kind) {
-    case 'attack': return r.result.hits === 0 && r.result.critical === null;
+    case 'attack': return r.result.fumble !== null || (r.result.hits === 0 && r.result.critical === null);
     case 'fumble': return true;
     case 'maneuver': return !r.result.success;
     case 'spell-cast': return !r.result.cast;
@@ -116,9 +123,10 @@ export function processEngineResult(
     if (to !== null) outcomeAdjustment = { reason: 'lethality-override', from: engineResult.result.critical, to };
   }
 
+  const fumble = fumbleOf(engineResult);
   const presentedFatal =
     (engineResult.kind === 'attack' && engineResult.result.critical !== null && isFatal(engineResult.result.critical) && outcomeAdjustment === null) ||
-    (engineResult.kind === 'fumble' && isFatal(engineResult.result));
+    (fumble !== null && isFatal(fumble));
 
   const tone: Tone = presentedFatal ? 'ominous'
     : p.humor > THRESHOLDS.humorComedicAbove ? 'comedic'
@@ -131,7 +139,7 @@ export function processEngineResult(
     : 'normal';
 
   const intervention: Intervention = outcomeAdjustment !== null ? 'soften'
-    : p.humor > THRESHOLDS.humorComedicAbove && (engineResult.kind === 'fumble' || hasCritical(engineResult)) ? 'exaggerate'
+    : p.humor > THRESHOLDS.humorComedicAbove && (fumble !== null || hasCritical(engineResult)) ? 'exaggerate'
     : p.improvisation >= THRESHOLDS.improvisationRedirectAtLeast && p.strictness < THRESHOLDS.strictnessClinicalAtLeast && isFailure(engineResult) ? 'redirect'
     : 'none';
 
@@ -142,7 +150,7 @@ export function processEngineResult(
   parts.push(`Narrate what happens to ${context.actor}${context.target === undefined ? '' : ` and ${context.target}`}. Scene: ${context.scene}`);
   if (context.recentEvents !== undefined && context.recentEvents.length > 0) parts.push(`Recent events: ${context.recentEvents.join('; ')}.`);
   parts.push(TONE_TEXT[tone], VERBOSITY_TEXT[verbosity]);
-  if (engineResult.kind === 'fumble') {
+  if (fumble !== null) {
     parts.push(p.humor > THRESHOLDS.humorComedicAbove ? FUMBLE_COMEDIC_INSTRUCTION : FUMBLE_PLAIN_INSTRUCTION);
   }
   if (intervention === 'exaggerate') parts.push('Exaggerate the moment for effect in the description only; the mechanical outcome stays exactly as given.');

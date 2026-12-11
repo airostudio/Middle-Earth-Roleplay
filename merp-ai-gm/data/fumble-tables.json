@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Same row format as critical-tables.json: {min, max, description, effects}. effects.extraHits = hits the fumbler takes.",
+    "Provisional: assumes each fumble table is a single column looked up with an unmodified d100. If the book's fumble tables have columns (e.g. by weapon type) or modifiers, change the schema and engine/tables/critical-table.ts.",
+    "Table names were not given in any brief: they're TODO.",
+    "Rows still TODO: all of them."
+  ],
+  "tables": [
+    {
+      "id": "FT-1",
+      "name": "FT-1 (name TODO)",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "FT-1",
+        "page": null
+      },
+      "todo": "TODO: transcribe the table name and every row from the rulebook; set source.page, then complete/verified.",
+      "rows": []
+    },
+    {
+      "id": "FT-2",
+      "name": "FT-2 (name TODO)",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "FT-2",
+        "page": null
+      },
+      "todo": "TODO: transcribe the table name and every row from the rulebook; set source.page, then complete/verified.",
+      "rows": []
+    },
+    {
+      "id": "FT-3",
+      "name": "FT-3 (name TODO)",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "FT-3",
+        "page": null
+      },
+      "todo": "TODO: transcribe the table name and every row from the rulebook; set source.page, then complete/verified.",
+      "rows": []
+    },
+    {
+      "id": "FT-4",
+      "name": "FT-4 (name TODO)",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "FT-4",
+        "page": null
+      },
+      "todo": "TODO: transcribe the table name and every row from the rulebook; set source.page, then complete/verified.",
+      "rows": []
+    }
+  ]
+}

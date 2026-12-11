@@ -2,6 +2,7 @@ import { assertInteger, EngineError } from './errors';
 import { DEFAULT_GAME_DATA, type GameData } from './game-data';
 import type { CriticalLetter } from './tables/attack-table';
 import type { CriticalEffects } from './tables/critical-table';
+import type { FumbleResult } from './results';
 import { findRow, formatRange } from './tables/schema';
 
 export interface AttackTableLookup {
@@ -87,4 +88,53 @@ export function lookupCriticalTable(tableId: string, roll: number, data: GameDat
     unconscious: row.unconscious,
     deathInRounds: row.deathInRounds,
   };
+}
+
+export type FumbleTableLookup = Omit<FumbleResult, 'attackRoll'>;
+
+/** Look up a fumble table with an (unmodified) d100 fumble roll. */
+export function lookupFumbleTable(tableId: string, roll: number, data: GameData = DEFAULT_GAME_DATA): FumbleTableLookup {
+  assertInteger(roll, 'roll');
+  const table = data.fumbleTables.get(tableId);
+  if (table === undefined) {
+    throw new EngineError('UNKNOWN_TABLE', `unknown fumble table "${tableId}" (known: ${[...data.fumbleTables.keys()].join(', ') || 'none'})`);
+  }
+  const row = findRow(table.rows, roll);
+  if (row === undefined) throw missingRow(tableId, roll, table.todo);
+  return {
+    tableId,
+    tableName: table.name,
+    roll,
+    row: formatRange(row),
+    description: row.description,
+    extraHits: row.extraHits,
+    bleedingPerRound: row.bleedingPerRound,
+    stunRounds: row.stunRounds,
+    stunNoParryRounds: row.stunNoParryRounds,
+    mustParryRounds: row.mustParryRounds,
+    activityPenalty: row.activityPenalty,
+    attackerBonus: row.attackerBonus,
+    incapacitated: row.incapacitated,
+    unconscious: row.unconscious,
+    deathInRounds: row.deathInRounds,
+  };
+}
+
+export interface StatBonusLookup {
+  readonly tableId: string;
+  readonly stat: number;
+  readonly row: string;
+  readonly bonus: number;
+}
+
+/** Look up the bonus for a stat value on BT-1 (ENG-14). */
+export function lookupStatBonus(stat: number, data: GameData = DEFAULT_GAME_DATA, tableId = 'BT-1'): StatBonusLookup {
+  assertInteger(stat, 'stat');
+  const table = data.bonusTables.get(tableId);
+  if (table === undefined) {
+    throw new EngineError('UNKNOWN_TABLE', `unknown bonus table "${tableId}" (known: ${[...data.bonusTables.keys()].join(', ') || 'none'})`);
+  }
+  const row = findRow(table.rows, stat);
+  if (row === undefined) throw missingRow(tableId, stat, table.todo);
+  return { tableId, stat, row: formatRange(row), bonus: row.bonus };
 }

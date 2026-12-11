@@ -17,7 +17,7 @@ must always be able to check that the dice and tables were applied correctly.
 | Hosting | Vercel: static site from `dist/` + Vercel Functions in `api/` (Node runtime, Web-standard `Request -> Response` handlers) |
 | Rules engine | Pure TypeScript module (`/engine`); runs in the browser (and in Functions if needed) |
 | Persistence | SQLite in the browser: `@sqlite.org/sqlite-wasm` in a Web Worker, stored in OPFS via the `opfs-sahpool` VFS. Export/import of `.sqlite` files for backup. |
-| AI narration | Server-side only, via a Vercel Function (`/api/narrate`). The LLM API key lives in Vercel env vars and never reaches the browser. |
+| AI narration | OpenAI, called server-side only from a Vercel Function (`/api/narrate`). `OPENAI_API_KEY` lives in Vercel env vars and never reaches the browser. Model chosen in the GM-10 session. |
 | Tests | Vitest |
 | Lint | ESLint + typescript-eslint (strict) |
 
@@ -85,14 +85,15 @@ npm run check        # typecheck + lint + test — run before marking anything p
   - Randomness comes only from an injected `RandomSource`. Production uses
     `globalThis.crypto.getRandomValues`, which exists in browsers and Node. Tests use a seeded or
     scripted source so every result can be reproduced.
-  - Resolution functions take rolls as **inputs** (e.g. `resolveAttack({ roll, ob, db, table })`).
-    Rolling and resolving are separate steps.
-  - Results are plain, serializable, `readonly` data. Every roll produces an audit record
-    (purpose, raw roll, modifiers, total, table + row used).
+  - Resolution functions take rolls as **inputs** (e.g. `resolveAttackWithRolls({ weaponId, ob, db, armorType, attackRoll })`).
+    Rolling and resolving are separate steps; thin wrappers (e.g. `resolveAttack`) roll via the injected source and delegate.
+  - Results are plain, serializable, `readonly` data. Every roll a resolution consumes produces a frozen
+    `RollAuditEntry` (id, purpose, raw roll, modifiers, total, table + row used, result) in the result's `audit`.
+    Audit IDs come from an injected `IdSource` (crypto UUIDs by default, sequential in tests).
   - Table data comes from `/data` JSON (imported through Vite) and is **validated at load time** with a
     type guard. The engine never trusts raw JSON shapes.
 - Import boundaries (enforced by ESLint):
-  - `engine/` imports nothing from the other folders.
+  - `engine/` imports nothing from the other folders except the `/data` JSON it validates.
   - `gm-controller/` may import engine types and results; not `ui/`, `api/` or `campaigns/`.
   - `ui/` never imports `api/` or `node:*`. It talks to the server only over `fetch('/api/...')`.
   - `api/` never imports `ui/` or `campaigns/`.
@@ -127,6 +128,16 @@ must be:
    GM-only log. `mechanicalText` always shows the engine's original (fatal) result.
 
 No other adjustment of outcomes is allowed. Add a new one only if the user explicitly asks.
+
+## Decisions log
+
+Settled with the user; don't reopen without asking.
+
+- **Platform:** browser app on Vercel (Electron dropped, Session 1).
+- **Saves:** local per browser (SQLite-WASM + OPFS) with file export/import. No accounts or cloud saves (Session 5).
+- **Narration LLM:** OpenAI, server-side only (Session 5).
+- **Fairness threshold:** strictly `> 0.8`. The Matter-of-Fact Chronicler (exactly 0.8) keeps rolls GM-only (Session 5).
+- **Lethality-override log:** follows the fairness rule like every other audit entry (Session 5).
 
 ## Data provenance
 

@@ -13,6 +13,8 @@ export function fixtureRaw(): {
   spellLists: { schemaVersion: number; categories: Record<string, unknown>[]; lists: Record<string, unknown>[] };
   creatures: { schemaVersion: number; creatures: Record<string, unknown>[] };
   experience: Record<string, unknown>;
+  fumbleTables: { schemaVersion: number; tables: Record<string, unknown>[] };
+  bonusTables: { schemaVersion: number; tables: Record<string, unknown>[] };
 } {
   return {
     attackTables: {
@@ -58,7 +60,10 @@ export function fixtureRaw(): {
     },
     weapons: {
       schemaVersion: 1,
-      weapons: [{ id: 'fx-sword', name: 'Fixture Sword', attackTableId: 'FX-AT', criticalTableId: 'FX-CT', verified: true, source }],
+      weapons: [
+        { id: 'fx-sword', name: 'Fixture Sword', attackTableId: 'FX-AT', criticalTableId: 'FX-CT', fumbleMax: null, fumbleTableId: null, verified: true, source },
+        { id: 'fx-axe', name: 'Fixture Axe', attackTableId: 'FX-AT', criticalTableId: 'FX-CT', fumbleMax: 3, fumbleTableId: 'FX-FT', verified: true, source },
+      ],
     },
     spellLists: {
       schemaVersion: 1,
@@ -94,6 +99,33 @@ export function fixtureRaw(): {
       killPoints: [{ min: null, max: 2, points: 50 }, { min: 3, max: null, points: 150 }],
       maneuverPoints: { routine: 1, easy: 2, light: 3, medium: 4, hard: 5, 'very-hard': 6, 'extremely-hard': 7 },
       spellPoints: [{ min: null, max: 5, points: 10 }, { min: 6, max: null, points: 25 }],
+    },
+    fumbleTables: {
+      schemaVersion: 1,
+      tables: [
+        {
+          id: 'FX-FT', name: 'Fixture Fumble', verified: true, complete: true, source, todo: null,
+          rows: [
+            { min: null, max: 40, description: 'Stumbles.', effects: {} },
+            { min: 41, max: 90, description: 'Drops weapon.', effects: { mustParryRounds: 1 } },
+            { min: 91, max: null, description: 'Strikes own foot.', effects: { extraHits: 4, stunRounds: 1 } },
+          ],
+        },
+      ],
+    },
+    bonusTables: {
+      schemaVersion: 1,
+      tables: [
+        {
+          id: 'BT-1', name: 'Fixture Stat Bonuses', verified: true, complete: true, source, todo: null,
+          rows: [
+            { min: null, max: 10, bonus: -10 },
+            { min: 11, max: 89, bonus: 0 },
+            { min: 90, max: 99, bonus: 5 },
+            { min: 100, max: null, bonus: 15 },
+          ],
+        },
+      ],
     },
   };
 }

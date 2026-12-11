@@ -86,7 +86,8 @@ function parseRow(value: unknown, path: string): CriticalTableRow {
 
 const TABLE_KEYS = ['id', 'name', 'verified', 'complete', 'source', 'todo', 'rows'] as const;
 
-function parseTable(value: unknown, path: string): CriticalTable {
+/** Parse one effect table (critical or fumble): {id, name, verified, complete, source, todo, rows}. */
+export function parseEffectTable(value: unknown, path: string): CriticalTable {
   const obj = asObject(value, path);
   checkKeys(obj, TABLE_KEYS, TABLE_KEYS, path);
   const complete = asBoolean(obj['complete'], `${path}.complete`);
@@ -122,9 +123,26 @@ export function parseCriticalTables(json: unknown, path = 'critical-tables.json'
   checkSchemaVersion(root, 1, path);
   const tables = new Map<string, CriticalTable>();
   asArray(root['tables'], `${path}.tables`).forEach((t, i) => {
-    const table = parseTable(t, `${path}.tables[${i}]`);
+    const table = parseEffectTable(t, `${path}.tables[${i}]`);
     if (tables.has(table.id)) invalid(`${path}.tables[${i}].id`, `duplicate table id "${table.id}"`);
     tables.set(table.id, table);
   });
   return { tables, severityModifiers: parseSeverityModifiers(root['severityModifiers'], `${path}.severityModifiers`) };
+}
+
+/** Fumble tables share the critical table row format (description + effects; extraHits = hits to the fumbler). */
+export type FumbleTable = CriticalTable;
+
+/** Validate the contents of data/fumble-tables.json. */
+export function parseFumbleTables(json: unknown, path = 'fumble-tables.json'): ReadonlyMap<string, FumbleTable> {
+  const root = asObject(json, path);
+  checkKeys(root, ['schemaVersion', 'notes', 'tables'], ['schemaVersion', 'tables'], path);
+  checkSchemaVersion(root, 1, path);
+  const tables = new Map<string, FumbleTable>();
+  asArray(root['tables'], `${path}.tables`).forEach((t, i) => {
+    const table = parseEffectTable(t, `${path}.tables[${i}]`);
+    if (tables.has(table.id)) invalid(`${path}.tables[${i}].id`, `duplicate table id "${table.id}"`);
+    tables.set(table.id, table);
+  });
+  return tables;
 }

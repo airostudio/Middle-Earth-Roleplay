@@ -193,3 +193,66 @@ Design decisions to review:
 Not done (later sessions): GM-09 prompt builder, GM-10 `/api/narrate`. No LLM is called.
 
 Features flipped: **GM-01 … GM-08 → passing.** Features: 11 / 42 passing.
+
+## 2026-12-11 — Session 5: project audit, decisions, housekeeping, audit IDs, fumbles, BT-1
+
+Before starting the next build stage, the user asked for a review of the whole project. Findings and fixes follow.
+
+Decisions settled with the user (recorded in CLAUDE.md, "Decisions log"):
+- Saves stay local per browser (SQLite-WASM + OPFS) with file export/import. No accounts.
+- The narration LLM is **OpenAI**, server-side only (`OPENAI_API_KEY`; `.env.example` updated).
+- Fairness stays strictly `> 0.8`, so the Matter-of-Fact Chronicler keeps rolls GM-only.
+- The lethality-override log line follows the fairness rule.
+
+Housekeeping:
+- Removed the Session 0 scaffold test and the `ENGINE_MODULE` / `GM_CONTROLLER_MODULE` placeholders.
+- CLAUDE.md now matches the code: the `resolveAttackWithRolls` example, the audit-entry wording and the engine
+  import boundary.
+- Added a repo-root `README.md`.
+- Added CI: `.github/workflows/check.yml` runs `npm ci`, `npm run check` and `npm run build` on Node 22 for every
+  push and PR.
+
+Engine:
+- **ENG-03 audit record** (`engine/audit.ts`):
+  - `RollAuditEntry` now carries an `id` from an injected `IdSource`: `cryptoIdSource` (UUIDs) by default, or
+    `createSequentialIdSource()` in tests.
+  - Table and row are nullable, for rolls that use no table.
+  - Entries are frozen, and their total is computed from roll + modifiers.
+  - `parseRollAuditEntry` restores an entry from JSON and rejects malformed or tampered entries.
+  - Attacks, criticals, fumbles, maneuvers (`ManeuverResult.audit`) and spell-list learning
+    (`SpellListLearningResult.audit`) all emit entries. Each takes an `options.ids`.
+- **Fumbles** (ENG-06 logic, ENG-07 fumble check):
+  - Added `lookupFumbleTable` and `data/fumble-tables.json` (FT-1 … FT-4 headers, names unconfirmed, rows TODO).
+  - Weapons gain `fumbleMax` and `fumbleTableId`, validated as a pair.
+  - An unmodified attack roll ≤ `fumbleMax` fumbles: 0 hits, resolved on the fumble table. `AttackResult.fumble`
+    holds the row, and `resolveAttack` rolls the fumble die only when a fumble occurs.
+- **BT-1** (ENG-14 logic): `lookupStatBonus(stat)` plus `data/bonus-tables.json` (header only, rows TODO).
+- **ENG-15**: validators for the fumble and bonus files, so every `/data` file is now validated.
+
+GM controller:
+- Fumbles reported inside an attack result now get the same handling as stand-alone fumbles: humor instruction,
+  exaggerate intervention, and a "Fumble:" line plus a "fumble, 0 hits" Result line in `mechanicalText`.
+- The audit line renders rolls that use no table.
+
+FEATURES.md:
+- New features from the audit (gaps that nothing tracked):
+  - ENG-16 character model, ENG-17 derived values (rank bonuses, OB/DB, max hits/PP).
+  - ENG-18 applying results to combatant state, including `outcomeAdjustment.to`.
+  - ENG-19 combat rounds and turn order, ENG-20 resistance rolls.
+  - DATA-08 RR table, DATA-09 maneuver tables, DATA-10 EP award tables, DATA-11 character creation data.
+  - UI-06 player action input and game loop.
+  - PLAT-06 `/api/narrate` abuse protection, PLAT-07 CI.
+- Notes added to ENG-03/06/07/14/15 and DATA-07.
+
+Audit findings still open:
+- **All rules data is missing.** Every table has a schema but no rows. This blocks ENG-04/05/06/12/14 and every DATA
+  feature. A copy of the MERP 2nd Ed. rulebook and *Creatures of Middle-earth* is needed.
+- **Unverified rules taken from briefs** (`engine/rules.ts` and `critical-tables.json`): table numbering and armor
+  columns, the severity modifiers (A −20 … E +20), the maneuver success threshold (> 100), levels above 10th, and the
+  open-ended roll ranges (ENG-02 deliberately not started).
+- The lethality override still covers attack criticals only. A fatal fumble row would not be softened.
+- No `main` branch existed on GitHub, and the app has never been deployed to Vercel (PLAT-05).
+
+Tests: 155 passing (20 new). `npm run check` and `npm run build` are green.
+
+Features flipped: **ENG-03, ENG-15 → passing.** Features: 13 / 54 passing.

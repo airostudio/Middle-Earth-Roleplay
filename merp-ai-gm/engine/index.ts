@@ -8,21 +8,26 @@
  *
  * See ../FEATURES.md for what is implemented.
  */
-export const ENGINE_MODULE = 'merp-engine' as const;
-
 export { EngineError, type EngineErrorCode } from './errors';
 export {
   cryptoRandomSource, createSeededRandomSource, createScriptedRandomSource, createD100Script, type RandomSource,
 } from './random';
 export { rollD100, rollD100WithModifier, type ModifiedRoll } from './dice';
 export { buildGameData, DEFAULT_GAME_DATA, type GameData, type RawGameData } from './game-data';
-export { lookupAttackTable, lookupCriticalTable, type AttackTableLookup, type CriticalResult } from './lookup';
 export {
-  resolveAttack, resolveAttackWithRolls,
-  type AttackInput, type AttackResult, type CriticalRoll, type RollAuditEntry, type RollModifier,
+  lookupAttackTable, lookupCriticalTable, lookupFumbleTable, lookupStatBonus,
+  type AttackTableLookup, type CriticalResult, type FumbleTableLookup, type StatBonusLookup,
+} from './lookup';
+export {
+  resolveAttack, resolveAttackWithRolls, isFumbleRoll, type AttackInput, type AttackResult, type CriticalRoll, type ResolveOptions,
 } from './combat';
+export {
+  createAuditEntry, parseRollAuditEntry, cryptoIdSource, createSequentialIdSource, AUDIT_PURPOSES,
+  type RollAuditEntry, type RollModifier, type AuditPurpose, type IdSource,
+} from './audit';
 export { CRITICAL_LETTERS, type CriticalLetter, type AttackTable } from './tables/attack-table';
-export type { CriticalTable, CriticalEffects, CriticalTableSet } from './tables/critical-table';
+export type { CriticalTable, CriticalEffects, CriticalTableSet, FumbleTable } from './tables/critical-table';
+export type { BonusTable, BonusTableRow } from './tables/bonus-table';
 export type { WeaponDefinition } from './tables/weapons';
 export {
   attemptSpellListLearning, spellListLearningChance, spellPowerPointCost, castSpell, castSpellFromList, restorePowerPoints,

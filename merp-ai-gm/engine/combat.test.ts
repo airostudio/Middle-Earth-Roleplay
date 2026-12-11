@@ -1,30 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { createSequentialIdSource } from './audit';
 import { resolveAttack, resolveAttackWithRolls } from './combat';
-import { EngineError } from './errors';
 import { createD100Script, createSeededRandomSource } from './random';
+import { errorCode } from './test-helpers';
 import { fixtureGameData } from './test-fixtures';
 
 const data = fixtureGameData();
 const base = { weaponId: 'fx-sword', ob: 30, db: 10 } as const;
 
-function errorCode(fn: () => unknown): string | undefined {
-  try {
-    fn();
-  } catch (e: unknown) {
-    return e instanceof EngineError ? e.code : 'NOT_AN_ENGINE_ERROR';
-  }
-  return undefined;
-}
 
 describe('resolveAttackWithRolls', () => {
   it('computes roll + OB − DB and returns hits with no critical', () => {
-    const result = resolveAttackWithRolls({ ...base, armorType: 'plate', attackRoll: 50 }, data);
+    const result = resolveAttackWithRolls({ ...base, armorType: 'plate', attackRoll: 50 }, data, { ids: createSequentialIdSource() });
     expect(result).toMatchObject({
       weaponId: 'fx-sword', attackTableId: 'FX-AT', armorType: 'plate', ob: 30, db: 10,
       roll: 50, total: 70, hits: 4, criticalLetter: null, criticalRoll: null, critical: null, totalHits: 4, rawTableResult: '4',
     });
     expect(result.audit).toEqual([
-      { purpose: 'attack', roll: 50, modifiers: [{ label: 'OB', value: 30 }, { label: 'DB', value: -10 }], total: 70, table: 'FX-AT (plate)', row: '61–100', result: '4' },
+      { id: 'roll-1', purpose: 'attack', roll: 50, modifiers: [{ label: 'OB', value: 30 }, { label: 'DB', value: -10 }], total: 70, table: 'FX-AT (plate)', row: '61–100', result: '4' },
     ]);
   });
 
@@ -64,8 +57,8 @@ describe('resolveAttackWithRolls', () => {
 
   it('is deterministic and JSON-serializable', () => {
     const input = { ...base, armorType: 'none', attackRoll: 90, criticalRoll: 77 } as const;
-    const a = resolveAttackWithRolls(input, data);
-    expect(resolveAttackWithRolls(input, data)).toEqual(a);
+    const a = resolveAttackWithRolls(input, data, { ids: createSequentialIdSource() });
+    expect(resolveAttackWithRolls(input, data, { ids: createSequentialIdSource() })).toEqual(a);
     expect(JSON.parse(JSON.stringify(a))).toEqual(a);
   });
 });
@@ -102,7 +95,8 @@ describe('resolveAttack', () => {
   it('reproduces the same fight from the same seed', () => {
     const run = (seed: number): unknown[] => {
       const random = createSeededRandomSource(seed);
-      return Array.from({ length: 10 }, () => resolveAttack(40, 15, 'fx-sword', 'none', { random, data }));
+      const ids = createSequentialIdSource();
+      return Array.from({ length: 10 }, () => resolveAttack(40, 15, 'fx-sword', 'none', { random, data, ids }));
     };
     expect(run(7)).toEqual(run(7));
   });

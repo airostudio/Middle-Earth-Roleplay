@@ -4,8 +4,11 @@ import weaponsJson from '../data/weapons.json';
 import spellListsJson from '../data/spell-lists.json';
 import creaturesJson from '../data/creatures.json';
 import experienceJson from '../data/experience.json';
+import fumbleTablesJson from '../data/fumble-tables.json';
+import bonusTablesJson from '../data/bonus-tables.json';
 import { parseAttackTables, type AttackTable } from './tables/attack-table';
-import { parseCriticalTables, type CriticalTableSet } from './tables/critical-table';
+import { parseCriticalTables, parseFumbleTables, type CriticalTableSet, type FumbleTable } from './tables/critical-table';
+import { parseBonusTables, type BonusTable } from './tables/bonus-table';
 import { invalid } from './tables/schema';
 import { parseWeapons, type WeaponDefinition } from './tables/weapons';
 import { parseSpellLists, type SpellListSet } from './tables/spell-lists';
@@ -20,6 +23,8 @@ export interface GameData {
   readonly spellLists: SpellListSet;
   readonly creatures: ReadonlyMap<string, Creature>;
   readonly experienceAwards: ExperienceAwards;
+  readonly fumbleTables: ReadonlyMap<string, FumbleTable>;
+  readonly bonusTables: ReadonlyMap<string, BonusTable>;
 }
 
 export interface RawGameData {
@@ -29,6 +34,8 @@ export interface RawGameData {
   readonly spellLists: unknown;
   readonly creatures: unknown;
   readonly experience: unknown;
+  readonly fumbleTables: unknown;
+  readonly bonusTables: unknown;
 }
 
 /** Validate raw JSON and cross-check references. Throws EngineError('INVALID_TABLE_DATA'). */
@@ -36,12 +43,16 @@ export function buildGameData(raw: RawGameData): GameData {
   const attackTables = parseAttackTables(raw.attackTables);
   const critical = parseCriticalTables(raw.criticalTables);
   const weapons = parseWeapons(raw.weapons);
+  const fumbleTables = parseFumbleTables(raw.fumbleTables);
   for (const weapon of weapons.values()) {
     if (!attackTables.has(weapon.attackTableId)) {
       invalid(`weapons.json "${weapon.id}".attackTableId`, `unknown attack table "${weapon.attackTableId}"`);
     }
     if (!critical.tables.has(weapon.criticalTableId)) {
       invalid(`weapons.json "${weapon.id}".criticalTableId`, `unknown critical table "${weapon.criticalTableId}"`);
+    }
+    if (weapon.fumbleTableId !== null && !fumbleTables.has(weapon.fumbleTableId)) {
+      invalid(`weapons.json "${weapon.id}".fumbleTableId`, `unknown fumble table "${weapon.fumbleTableId}"`);
     }
   }
   const creatures = parseCreatures(raw.creatures);
@@ -63,6 +74,8 @@ export function buildGameData(raw: RawGameData): GameData {
     spellLists: parseSpellLists(raw.spellLists),
     creatures,
     experienceAwards: parseExperienceAwards(raw.experience),
+    fumbleTables,
+    bonusTables: parseBonusTables(raw.bonusTables),
   };
 }
 
@@ -74,4 +87,6 @@ export const DEFAULT_GAME_DATA: GameData = buildGameData({
   spellLists: spellListsJson,
   creatures: creaturesJson,
   experience: experienceJson,
+  fumbleTables: fumbleTablesJson,
+  bonusTables: bonusTablesJson,
 });

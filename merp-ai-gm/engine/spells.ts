@@ -1,3 +1,4 @@
+import { createAuditEntry, cryptoIdSource, type IdSource, type RollAuditEntry } from './audit';
 import { assertD100, assertInteger, assertNonNegativeInteger, EngineError } from './errors';
 import { DEFAULT_GAME_DATA, type GameData } from './game-data';
 import { FULL_PP_RECOVERY_REST_HOURS, PP_COST_PER_SPELL_LEVEL, SPELL_LEARNING_PERCENT_PER_RANK } from './rules';
@@ -19,6 +20,7 @@ export interface SpellListLearningResult {
   readonly learned: boolean;
   /** Ranks after the attempt: 0 once the list is learned, otherwise unchanged. */
   readonly ranksAfter: number;
+  readonly audit: readonly RollAuditEntry[];
 }
 
 export function spellListLearningChance(ranks: number): number {
@@ -27,11 +29,15 @@ export function spellListLearningChance(ranks: number): number {
 }
 
 /** Roll ≤ ranks × 20 learns the list; learning resets the ranks to 0. */
-export function attemptSpellListLearning(input: SpellListLearningInput): SpellListLearningResult {
+export function attemptSpellListLearning(input: SpellListLearningInput, options: { readonly ids?: IdSource } = {}): SpellListLearningResult {
   const chance = spellListLearningChance(input.ranks);
   assertD100(input.roll, 'roll');
   const learned = input.roll <= chance;
-  return { ranks: input.ranks, chance, roll: input.roll, learned, ranksAfter: learned ? 0 : input.ranks };
+  const audit = Object.freeze([createAuditEntry(options.ids ?? cryptoIdSource, {
+    purpose: 'spell-learning', roll: input.roll, modifiers: [], table: null, row: null,
+    result: `${learned ? 'learned' : 'not learned'} (roll ≤ ${chance}% needed; ${input.ranks} ranks)`,
+  })]);
+  return { ranks: input.ranks, chance, roll: input.roll, learned, ranksAfter: learned ? 0 : input.ranks, audit };
 }
 
 // ---------- Power points and casting (ENG-09, partial) ----------

@@ -1,5 +1,5 @@
 import type {
-  AttackResult, CriticalEffects, EngineResult, FumbleResult, ManeuverResult, RollModifier, SpellCastResult,
+  AttackResult, CriticalEffects, EngineResult, FumbleResult, ManeuverResult, RollAuditEntry, RollModifier, SpellCastResult,
   SpellListLearningResult,
 } from '../engine';
 
@@ -38,8 +38,22 @@ function effectsSuffix(e: CriticalEffects): string {
   return parts.length === 0 ? '' : ` [${parts.join('; ')}]`;
 }
 
+const PURPOSE_LABEL: Record<RollAuditEntry['purpose'], string> = {
+  attack: 'Attack', critical: 'Critical', fumble: 'Fumble', maneuver: 'Maneuver', 'spell-learning': 'Spell list learning',
+};
+
+/** One audit entry as text: "Attack: d100 50 +30 (OB) −10 (DB) = 70 → FX-AT (plate) 61–100: "4"". */
+export function auditLine(a: RollAuditEntry): string {
+  const lookup = a.table === null ? '' : ` → ${a.table}${a.row === null ? '' : ` ${a.row}`}`;
+  return `${PURPOSE_LABEL[a.purpose]}: d100 ${a.roll}${modifiers(a.modifiers)} = ${a.total}${lookup}: "${a.result}"`;
+}
+
 function attackLines(r: AttackResult): string[] {
-  const lines = r.audit.map((a) => `${a.purpose === 'attack' ? 'Attack' : 'Critical'}: d100 ${a.roll}${modifiers(a.modifiers)} = ${a.total} → ${a.table} ${a.row}: "${a.result}"`);
+  const lines = r.audit.map(auditLine);
+  if (r.fumble !== null) {
+    lines.push(`Result (${r.weaponId} vs ${r.armorType}): fumble, 0 hits to the defender${effectsSuffix(r.fumble)}.`);
+    return lines;
+  }
   const critical = r.critical === null ? '' : `; critical ${r.criticalLetter ?? ''}${effectsSuffix(r.critical)}`;
   lines.push(`Result (${r.weaponId} vs ${r.armorType}): ${r.hits} hits${critical}; total ${r.totalHits} hits.`);
   return lines;

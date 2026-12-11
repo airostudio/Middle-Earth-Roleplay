@@ -11,15 +11,18 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 
 - [x] ENG-01 · d100 roll with cryptographic randomness — integer 1–100 from an injected crypto-backed `RandomSource` (`crypto.getRandomValues`, unbiased); a seeded source reproduces sequences in tests — status: passing
 - [ ] ENG-02 · Open-ended d100 roll — high/low open-ended rerolls per MERP 2nd Ed. rules (ranges verified against the rulebook), with each sub-roll in the audit record — status: failing
-- [ ] ENG-03 · Roll audit record — every roll returns an immutable record (id, purpose, raw rolls, modifiers, total) that serializes and deserializes losslessly — status: failing
+- [x] ENG-03 · Roll audit record — every roll returns an immutable record (id, purpose, raw rolls, modifiers, total) that serializes and deserializes losslessly — status: passing
   - Note (2026-12-11): `resolveAttack` results carry `audit` entries (purpose, roll, modifiers, total, table, row, result). Still failing: plain `rollD100` returns a number, and entries have no id.
+  - Note (2026-12-11, Session 5): `engine/audit.ts`. Every resolution that consumes a roll (attack, critical, fumble, maneuver, spell learning) returns frozen `RollAuditEntry` records with an id from an injected `IdSource` (crypto UUIDs by default). `parseRollAuditEntry` restores them from JSON and rejects tampered totals (`engine/audit.test.ts`). `rollD100` remains a bare primitive: a roll is audited when a resolution consumes it. Open-ended sub-rolls will be added with ENG-02.
 - [ ] ENG-04 · Attack table lookup (AT-1 through AT-9) — given table ID, adjusted roll and armor type, returns the exact cell (hits + critical severity/type) from `/data` JSON — status: failing
   - Note (2026-12-11): `lookupAttackTable` is implemented and tested against synthetic fixtures (`engine/lookup.test.ts`). Blocked on DATA-01: `/data/attack-tables.json` has AT-1/AT-3/AT-5 schema only, with no rows, so every real lookup returns `TABLE_ROW_MISSING`.
 - [ ] ENG-05 · Critical table lookup (CT-1 through CT-11) — given table ID, severity and roll, returns the exact result row (text, extra hits, stun, bleed, penalties, death/incapacitation flags) — status: failing
   - Note (2026-12-11): `lookupCriticalTable` (single column, modified roll) is implemented and tested against fixtures. Severity is applied by the caller as a roll modifier (A −20 … E +20, from the session brief; verify). Blocked on DATA-02: CT-1/CT-2/CT-3 have no rows yet.
 - [ ] ENG-06 · Fumble table lookup (FT-1 through FT-4) — given table ID and roll, returns the exact fumble result row — status: failing
+  - Note (2026-12-11, Session 5): `lookupFumbleTable` is implemented and tested against fixtures (`engine/fumble-bonus.test.ts`). Blocked on DATA-03: FT-1 … FT-4 have no rows, and their names are unconfirmed.
 - [ ] ENG-07 · Combat resolution: roll + OB - DB → table → hits + critical — pure function of (roll, OB, DB, attack table, armor type) that returns total, hits, critical and fumble check, with an audit trail — status: failing
   - Note (2026-12-11): `resolveAttackWithRolls` (pure) and `resolveAttack` (rolls via RandomSource) are implemented and tested against fixtures, with an audit trail. Still failing: no fumble check (needs ENG-06), no open-ended rolls (ENG-02), and no real data (DATA-01/02/07).
+  - Note (2026-12-11, Session 5): fumble check added. An unmodified roll ≤ the weapon's `fumbleMax` fumbles (0 hits) and resolves on the weapon's fumble table. Still failing: open-ended rolls (ENG-02) and real data (DATA-01/02/03/07).
 - [x] ENG-08 · Spell list learning (rank × 20% chance) — chance = ranks × 20% (capped per rules); success decided from an injected roll — status: passing
   - Note (2026-12-11): `attemptSpellListLearning` / `spellListLearningChance`: chance = ranks × 20 capped at 100 (rank 5 automatic), learned when roll ≤ chance, ranks reset to 0 on learning. Rule from the session brief (citation 3); constant in `engine/rules.ts`.
 - [ ] ENG-09 · Power point tracking and spell casting — casting deducts PP, refuses when PP is short, applies spell failure/resistance rolls per rules — status: failing
@@ -33,8 +36,15 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [x] ENG-13 · Level advancement (10,000 EP for level 1, 20,000 for level 2, etc.) — EP → level function and level → EP threshold function are consistent and round-trip — status: passing
   - Note (2026-12-11): `experienceForLevel` / `levelForExperience` use the brief's thresholds for levels 1–10 (10k, 20k … 50k, 70k … 150k) and round-trip. Thresholds above 10th aren't known: `experienceForLevel(11)` throws, and EP ≥ 150,000 reports level 10 with `beyondKnownThresholds: true`.
 - [ ] ENG-14 · Character stat bonus lookup (BT-1) — stat value → bonus from BT-1 for every row, boundary values included — status: failing
-- [ ] ENG-15 · Table data validation — loading any `/data` table validates its shape with a type guard and rejects malformed JSON with a descriptive error — status: failing
+  - Note (2026-12-11, Session 5): `lookupStatBonus` is implemented and tested on every fixture row, boundaries included. Blocked on DATA-04: BT-1 has no rows.
+- [x] ENG-15 · Table data validation — loading any `/data` table validates its shape with a type guard and rejects malformed JSON with a descriptive error — status: passing
   - Note (2026-12-11): validators (errors name the JSON path) cover attack-tables, critical-tables, weapons, spell-lists, creatures and experience JSON, with cross-checks (weapon/creature → tables, creature armor types). Still failing: fumble tables and BT-1 have no validator.
+  - Note (2026-12-11, Session 5): `fumble-tables.json` and `bonus-tables.json` are now validated too (`engine/tables/critical-table.ts` `parseFumbleTables`, `engine/tables/bonus-table.ts`), as are weapon fumble fields (range 1–100, both-or-neither, known fumble table). Every file in `/data` has a validator.
+- [ ] ENG-16 · Character model — a validated, serializable character record (race, profession, level, stats, skill ranks, spell lists known, hits taken, PP, EP) with a type guard that rejects malformed saves — status: failing
+- [ ] ENG-17 · Derived character values — stat bonuses (BT-1), skill rank bonuses, total skill bonuses, OB/DB, maximum hits and maximum PP computed per MERP rules, source-cited — status: failing
+- [ ] ENG-18 · Apply results to combatant state — a pure function applies an attack/fumble/critical result (hits, bleeding, stun, must-parry, activity penalty, death countdown) to a combatant and returns new state; when the GM emits an `outcomeAdjustment`, the presented outcome (`to`) is applied and the original stays in the audit — status: failing
+- [ ] ENG-19 · Combat rounds and turn order — rounds follow the MERP 2nd Ed. round sequence; per-round effects (bleeding, stun countdown, death countdown) tick deterministically; each step is audited — status: failing
+- [ ] ENG-20 · Resistance roll (RR) resolution — attack level vs target level → RR table target; roll + modifiers decides resistance, with an audit entry — status: failing
 
 ## GM CONTROLLER (`/gm-controller`)
 
@@ -59,6 +69,7 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] UI-03 · Dice roller panel with animation + audit trail — the animation shows the engine's roll (the UI never generates numbers); the audit list persists for the session — status: failing
 - [ ] UI-04 · GM personality preset selector — choose any of the 3 presets or adjust the 6 sliders; the chosen vector reaches the controller — status: failing
 - [ ] UI-05 · Narration panel (separate from mechanical log) — GM narration renders in its own panel, never merged into the combat log — status: failing
+- [ ] UI-06 · Player action input and game loop — the player chooses an action (attack, maneuver, cast); the engine resolves it, the controller directs, and the mechanical log, state (ENG-18) and narration update in order — status: failing
 
 ## DATA (`/data`)
 
@@ -73,6 +84,11 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] DATA-06 · Creature statistics (from Creatures of Middle-earth) (JSON) — creature entries with level, hits, AT, DB, attacks (OB + table), source-cited — status: failing
   - Note (2026-12-11): `data/creatures.json` holds the schema only. **All creatures are TODO** (the brief asked for ≥10 from *Creatures of Middle-earth*; the book wasn't available).
 - [ ] DATA-07 · Weapon definitions (JSON) — each weapon maps to its attack table, critical table (and fumble range once ENG-06 exists), source-cited, passes ENG-15 validation; `data/weapons.json` exists with schema only — status: failing
+  - Note (2026-12-11, Session 5): the schema now has `fumbleMax` and `fumbleTableId`. **Entries are still TODO.**
+- [ ] DATA-08 · Resistance roll table (JSON) — attack level × target level → RR target, source-cited, passes ENG-15 validation — status: failing
+- [ ] DATA-09 · Maneuver tables (JSON) — static and moving maneuver result bands with source citations; confirms the success threshold and difficulty modifiers in `engine/rules.ts` — status: failing
+- [ ] DATA-10 · Experience point award tables (JSON) — critical, kill, maneuver and spell EP values in `data/experience.json`, source-cited — status: failing
+- [ ] DATA-11 · Character creation data (JSON) — races, professions and the skill rank bonus progression, source-cited, passes ENG-15 validation — status: failing
 
 ## PLATFORM (`/api`, `/campaigns`, Vercel)
 
@@ -81,3 +97,5 @@ Line format: `- [ ] ID · Feature — acceptance check — status: failing`
 - [ ] PLAT-03 · Schema migrations — a versioned migration runner upgrades older campaign databases without data loss — status: failing
 - [ ] PLAT-04 · Campaign export/import — download the campaign as a `.sqlite` file and import it back (after migrations) with identical state — status: failing
 - [ ] PLAT-05 · Vercel deployment — production deploy serves the app, `GET /api/health` returns `{ ok: true }`, deep links fall back to `index.html`, and no secret appears in the browser bundle — status: failing
+- [ ] PLAT-06 · Narration endpoint abuse protection — `/api/narrate` enforces a request-size limit, a per-client rate limit (429) and an output-token cap so it cannot be used as a free LLM proxy — status: failing
+- [ ] PLAT-07 · Continuous integration — a GitHub Actions workflow runs `npm run check` and `npm run build` on every push and pull request, and is green — status: failing

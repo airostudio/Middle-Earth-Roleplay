@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGameData, type EngineResult } from '../engine';
+import { buildGameData, resolveAttackWithRolls, type EngineResult } from '../engine';
 import { fixtureRaw } from '../engine/test-fixtures';
 import { FUMBLE_COMEDIC_INSTRUCTION, FUMBLE_PLAIN_INSTRUCTION, processEngineResult, type NarrationDirective } from './controller';
 import { GmControllerError } from './errors';
@@ -222,5 +222,26 @@ describe('instruction and context', () => {
 
   it('uses only the data passed in context', () => {
     expect(data.critical.tables.has('FX-CT')).toBe(true);
+  });
+});
+
+describe('fumbles reported inside an attack result', () => {
+  const attackFumble: EngineResult = {
+    kind: 'attack',
+    result: resolveAttackWithRolls({ weaponId: 'fx-axe', ob: 30, db: 10, armorType: 'none', attackRoll: 2, fumbleRoll: 95 }, data),
+  };
+
+  it('get the fumble humor rule and exaggeration like stand-alone fumbles', () => {
+    expect(run(attackFumble, PHYSICS_BENDER.personality)).toMatchObject({ tone: 'comedic', intervention: 'exaggerate' });
+    expect(run(attackFumble, PHYSICS_BENDER.personality).instruction).toContain(FUMBLE_COMEDIC_INSTRUCTION);
+    expect(run(attackFumble, CHRONICLER.personality).instruction).toContain(FUMBLE_PLAIN_INSTRUCTION);
+  });
+
+  it('render the fumble in the mechanical text', () => {
+    expect(formatMechanicalText(attackFumble)).toBe([
+      'Attack: d100 2 +30 (OB) −10 (DB) = 22: "fumble (unmodified 2 ≤ 3)"',
+      'Fumble: d100 95 = 95 → FX-FT Fixture Fumble 91+: "Strikes own foot."',
+      'Result (fx-axe vs none): fumble, 0 hits to the defender [+4 hits; stunned 1 rnd].',
+    ].join('\n'));
   });
 });

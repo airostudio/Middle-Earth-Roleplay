@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EngineError } from './errors';
 import { lookupAttackTable, lookupCriticalTable } from './lookup';
+import { errorCode } from './test-helpers';
 import { fixtureGameData } from './test-fixtures';
 
 const data = fixtureGameData();
 
-function errorCode(fn: () => unknown): string | undefined {
-  try {
-    fn();
-  } catch (e: unknown) {
-    return e instanceof EngineError ? e.code : 'NOT_AN_ENGINE_ERROR';
-  }
-  return undefined;
-}
 
 describe('lookupAttackTable', () => {
   it('returns hits, critical letter and the exact printed cell', () => {

@@ -1,26 +1,14 @@
+import { createAuditEntry, cryptoIdSource, type IdSource, type RollAuditEntry } from './audit';
 import { rollD100 } from './dice';
 import { assertD100, assertInteger, EngineError } from './errors';
 import { DEFAULT_GAME_DATA, type GameData } from './game-data';
-import { lookupAttackTable, lookupCriticalTable, type CriticalResult } from './lookup';
+import { lookupAttackTable, lookupCriticalTable, lookupFumbleTable, type CriticalResult } from './lookup';
 import { cryptoRandomSource, type RandomSource } from './random';
+import type { FumbleResult } from './results';
 import type { CriticalLetter } from './tables/attack-table';
 import type { WeaponDefinition } from './tables/weapons';
 
-export interface RollModifier {
-  readonly label: string;
-  readonly value: number;
-}
-
-/** One line of the mechanical log: how a roll became a table result. */
-export interface RollAuditEntry {
-  readonly purpose: 'attack' | 'critical';
-  readonly roll: number;
-  readonly modifiers: readonly RollModifier[];
-  readonly total: number;
-  readonly table: string;
-  readonly row: string;
-  readonly result: string;
-}
+export type { RollAuditEntry, RollModifier } from './audit';
 
 export interface CriticalRoll {
   readonly letter: CriticalLetter;
@@ -39,15 +27,17 @@ export interface AttackResult {
   readonly roll: number;
   /** roll + OB − DB. */
   readonly total: number;
-  /** Hits from the attack table. */
+  /** Hits from the attack table (0 on a fumble). */
   readonly hits: number;
   readonly criticalLetter: CriticalLetter | null;
   readonly criticalRoll: CriticalRoll | null;
   readonly critical: CriticalResult | null;
-  /** Attack hits + critical extra hits. */
+  /** Set when the unmodified roll fell in the weapon's fumble range; the attack table is not consulted. */
+  readonly fumble: FumbleResult | null;
+  /** Attack hits + critical extra hits (hits to the defender; a fumble's hits land on the attacker). */
   readonly totalHits: number;
-  /** The attack table cell exactly as printed, e.g. "15B". */
-  readonly rawTableResult: string;
+  /** The attack table cell exactly as printed, e.g. "15B"; null on a fumble. */
+  readonly rawTableResult: string | null;
   readonly audit: readonly RollAuditEntry[];
 }
 
@@ -60,6 +50,13 @@ export interface AttackInput {
   readonly attackRoll: number;
   /** Unmodified d100 critical roll, 1–100. Required only when the attack produces a critical. */
   readonly criticalRoll?: number;
+  /** Unmodified d100 fumble roll, 1–100. Required only when the attack roll fumbles. */
+  readonly fumbleRoll?: number;
+}
+
+export interface ResolveOptions {
+  /** Audit entry IDs. Defaults to crypto UUIDs. */
+  readonly ids?: IdSource;
 }
 
 function getWeapon(weaponId: string, data: GameData): WeaponDefinition {
@@ -70,27 +67,53 @@ function getWeapon(weaponId: string, data: GameData): WeaponDefinition {
   return weapon;
 }
 
+export function isFumbleRoll(weapon: WeaponDefinition, attackRoll: number): boolean {
+  return weapon.fumbleMax !== null && attackRoll <= weapon.fumbleMax;
+}
+
 /**
- * Pure combat resolution from given rolls: d100 + OB − DB → attack table → hits (+ critical).
- * Not yet applied (see FEATURES.md ENG-02, ENG-06): open-ended rolls and weapon fumbles.
+ * Pure combat resolution from given rolls.
+ * Fumble: unmodified roll ≤ the weapon's fumbleMax → fumble table, no attack table.
+ * Otherwise: d100 + OB − DB → attack table → hits (+ critical: d100 + severity modifier → critical table).
+ * Not yet applied: open-ended rolls (ENG-02).
  */
-export function resolveAttackWithRolls(input: AttackInput, data: GameData = DEFAULT_GAME_DATA): AttackResult {
+export function resolveAttackWithRolls(input: AttackInput, data: GameData = DEFAULT_GAME_DATA, options: ResolveOptions = {}): AttackResult {
+  const ids = options.ids ?? cryptoIdSource;
   assertInteger(input.ob, 'ob');
   assertInteger(input.db, 'db');
   assertD100(input.attackRoll, 'attackRoll');
   const weapon = getWeapon(input.weaponId, data);
   const total = input.attackRoll + input.ob - input.db;
-  const attack = lookupAttackTable(weapon.attackTableId, total, input.armorType, data);
+  const attackModifiers = [{ label: 'OB', value: input.ob }, { label: 'DB', value: -input.db }];
 
-  const audit: RollAuditEntry[] = [{
-    purpose: 'attack',
-    roll: input.attackRoll,
-    modifiers: [{ label: 'OB', value: input.ob }, { label: 'DB', value: -input.db }],
-    total,
-    table: `${attack.tableId} (${input.armorType})`,
-    row: attack.row,
-    result: attack.rawTableResult,
-  }];
+  if (isFumbleRoll(weapon, input.attackRoll) && weapon.fumbleTableId !== null) {
+    if (input.fumbleRoll === undefined) {
+      throw new EngineError('INVALID_INPUT', `attack roll ${input.attackRoll} fumbles (≤ ${String(weapon.fumbleMax)}) but no fumbleRoll was given`);
+    }
+    assertD100(input.fumbleRoll, 'fumbleRoll');
+    const lookup = lookupFumbleTable(weapon.fumbleTableId, input.fumbleRoll, data);
+    const fumble: FumbleResult = { ...lookup, attackRoll: input.attackRoll };
+    const audit = Object.freeze([
+      createAuditEntry(ids, {
+        purpose: 'attack', roll: input.attackRoll, modifiers: attackModifiers, table: null, row: null,
+        result: `fumble (unmodified ${input.attackRoll} ≤ ${String(weapon.fumbleMax)})`,
+      }),
+      createAuditEntry(ids, {
+        purpose: 'fumble', roll: input.fumbleRoll, modifiers: [], table: `${lookup.tableId} ${lookup.tableName}`, row: lookup.row, result: lookup.description,
+      }),
+    ]);
+    return {
+      weaponId: weapon.id, attackTableId: weapon.attackTableId, armorType: input.armorType, ob: input.ob, db: input.db,
+      roll: input.attackRoll, total, hits: 0, criticalLetter: null, criticalRoll: null, critical: null, fumble,
+      totalHits: 0, rawTableResult: null, audit,
+    };
+  }
+
+  const attack = lookupAttackTable(weapon.attackTableId, total, input.armorType, data);
+  const audit: RollAuditEntry[] = [createAuditEntry(ids, {
+    purpose: 'attack', roll: input.attackRoll, modifiers: attackModifiers,
+    table: `${attack.tableId} (${input.armorType})`, row: attack.row, result: attack.rawTableResult,
+  })];
 
   let criticalRoll: CriticalRoll | null = null;
   let critical: CriticalResult | null = null;
@@ -103,15 +126,10 @@ export function resolveAttackWithRolls(input: AttackInput, data: GameData = DEFA
     const modified = input.criticalRoll + modifier;
     critical = lookupCriticalTable(weapon.criticalTableId, modified, data);
     criticalRoll = { letter: attack.criticalLetter, roll: input.criticalRoll, modifier, modified };
-    audit.push({
-      purpose: 'critical',
-      roll: input.criticalRoll,
-      modifiers: [{ label: `severity ${attack.criticalLetter}`, value: modifier }],
-      total: modified,
-      table: `${critical.tableId} ${critical.tableName}`,
-      row: critical.row,
-      result: critical.description,
-    });
+    audit.push(createAuditEntry(ids, {
+      purpose: 'critical', roll: input.criticalRoll, modifiers: [{ label: `severity ${attack.criticalLetter}`, value: modifier }],
+      table: `${critical.tableId} ${critical.tableName}`, row: critical.row, result: critical.description,
+    }));
   }
 
   return {
@@ -126,22 +144,23 @@ export function resolveAttackWithRolls(input: AttackInput, data: GameData = DEFA
     criticalLetter: attack.criticalLetter,
     criticalRoll,
     critical,
+    fumble: null,
     totalHits: attack.hits + (critical?.extraHits ?? 0),
     rawTableResult: attack.rawTableResult,
-    audit,
+    audit: Object.freeze(audit),
   };
 }
 
 /**
- * Roll and resolve an attack. Rolls the attack d100, then a critical d100 only if the
- * attack table produced a critical, and hands both to resolveAttackWithRolls.
+ * Roll and resolve an attack: rolls the attack d100, then a fumble d100 only on a fumble,
+ * or a critical d100 only if the attack table produced a critical.
  */
 export function resolveAttack(
   attackerOB: number,
   defenderDB: number,
   weaponType: string,
   armorType: string,
-  options: { readonly random?: RandomSource; readonly data?: GameData } = {},
+  options: { readonly random?: RandomSource; readonly data?: GameData; readonly ids?: IdSource } = {},
 ): AttackResult {
   const random = options.random ?? cryptoRandomSource;
   const data = options.data ?? DEFAULT_GAME_DATA;
@@ -149,10 +168,12 @@ export function resolveAttack(
   assertInteger(defenderDB, 'db');
   const weapon = getWeapon(weaponType, data);
   const attackRoll = rollD100(random);
+  const base = { weaponId: weaponType, ob: attackerOB, db: defenderDB, armorType, attackRoll };
+  const resolveOptions = options.ids === undefined ? {} : { ids: options.ids };
+  if (isFumbleRoll(weapon, attackRoll)) {
+    return resolveAttackWithRolls({ ...base, fumbleRoll: rollD100(random) }, data, resolveOptions);
+  }
   const preview = lookupAttackTable(weapon.attackTableId, attackRoll + attackerOB - defenderDB, armorType, data);
   const criticalRoll = preview.criticalLetter === null ? undefined : rollD100(random);
-  return resolveAttackWithRolls(
-    { weaponId: weaponType, ob: attackerOB, db: defenderDB, armorType, attackRoll, ...(criticalRoll === undefined ? {} : { criticalRoll }) },
-    data,
-  );
+  return resolveAttackWithRolls({ ...base, ...(criticalRoll === undefined ? {} : { criticalRoll }) }, data, resolveOptions);
 }

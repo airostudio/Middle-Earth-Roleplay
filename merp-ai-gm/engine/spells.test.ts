@@ -15,8 +15,8 @@ describe('spell list learning (ENG-08)', () => {
   });
 
   it('learns when roll ≤ chance and resets ranks to 0', () => {
-    expect(attemptSpellListLearning({ ranks: 2, roll: 40 })).toEqual({ ranks: 2, chance: 40, roll: 40, learned: true, ranksAfter: 0 });
-    expect(attemptSpellListLearning({ ranks: 2, roll: 41 })).toEqual({ ranks: 2, chance: 40, roll: 41, learned: false, ranksAfter: 2 });
+    expect(attemptSpellListLearning({ ranks: 2, roll: 40 })).toMatchObject({ ranks: 2, chance: 40, roll: 40, learned: true, ranksAfter: 0 });
+    expect(attemptSpellListLearning({ ranks: 2, roll: 41 })).toMatchObject({ ranks: 2, chance: 40, roll: 41, learned: false, ranksAfter: 2 });
   });
 
   it('handles roll 1 and roll 100', () => {
