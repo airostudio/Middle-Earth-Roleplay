@@ -19,6 +19,10 @@ Each file's `notes` field documents its row schema.
 Rule constants that come from session briefs rather than tables (spell learning %, PP cost, rest hours, maneuver
 difficulty modifiers and threshold, level thresholds, hit/travel EP) live in `engine/rules.ts`.
 
+Source books:
+- Put rulebook scans or PDFs in `merp-ai-gm/sources/`. That folder is git-ignored, so the books themselves are
+  never committed or pushed; only the transcribed tables here are. Cite the book and page in each entry.
+
 Rules:
 - Every table/entry carries `source` (`book`, `table`, `page`) plus `verified` and `complete` flags.
 - Values are transcribed from the books, never invented. Unverified data keeps its feature `failing`.
