@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "BT-1 maps a stat value to its bonus. Row schema: {min, max, bonus}; ranges inclusive, min: null / max: null for open ends.",
+    "Provisional: if BT-1 has more columns (e.g. power point multipliers), extend engine/tables/bonus-table.ts.",
+    "Rows still TODO: all of them."
+  ],
+  "tables": [
+    {
+      "id": "BT-1",
+      "name": "Stat bonuses",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "BT-1",
+        "page": null
+      },
+      "todo": "TODO: transcribe every row from the rulebook; set source.page, then complete/verified.",
+      "rows": []
+    }
+  ]
+}

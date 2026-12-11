@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Critical roll = d100 + severityModifiers[letter]; the modified roll is looked up in a single-column critical table.",
+    "severityModifiers come from the session brief (A -20, B -10, C 0, D +10, E +20) and must be checked against the rulebook.",
+    "Row schema: {min, max, description, effects}. effects fields (all optional, default = no effect): extraHits, bleedingPerRound, stunRounds, stunNoParryRounds, mustParryRounds, activityPenalty (<= 0), attackerBonus, incapacitated, unconscious, deathInRounds (null = none, 0 = instant).",
+    "Modified rolls run from -19 (1 - 20) to 120 (100 + 20): a complete table starts with min: null and ends with max: null.",
+    "Rows still TODO: all of them. No row has been verified against the rulebook yet (see CHANGELOG.md, Session 2)."
+  ],
+  "severityModifiers": {
+    "A": -20,
+    "B": -10,
+    "C": 0,
+    "D": 10,
+    "E": 20
+  },
+  "tables": [
+    {
+      "id": "CT-1",
+      "name": "Crush",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "CT-1",
+        "page": null
+      },
+      "todo": "TODO: transcribe at least the first 15 rows (then all rows): roll range, description and effects. Set source.page, then complete/verified.",
+      "rows": []
+    },
+    {
+      "id": "CT-2",
+      "name": "Slash",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "CT-2",
+        "page": null
+      },
+      "todo": "TODO: transcribe at least the first 15 rows (then all rows): roll range, description and effects. Set source.page, then complete/verified.",
+      "rows": []
+    },
+    {
+      "id": "CT-3",
+      "name": "Puncture",
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "CT-3",
+        "page": null
+      },
+      "todo": "TODO: transcribe at least the first 15 rows (then all rows): roll range, description and effects. Set source.page, then complete/verified.",
+      "rows": []
+    }
+  ]
+}

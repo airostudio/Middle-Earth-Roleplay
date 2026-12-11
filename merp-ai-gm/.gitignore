@@ -1,9 +1,10 @@
 node_modules/
 dist/
-dist-electron/
+.vercel/
+.env*
+!.env.example
 *.log
 .DS_Store
-# Saved game state is local user data; keep the folder, not the saves.
-campaigns/*
-!campaigns/.gitkeep
-!campaigns/README.md
+# Exported save files never belong in git.
+*.sqlite
+*.sqlite3

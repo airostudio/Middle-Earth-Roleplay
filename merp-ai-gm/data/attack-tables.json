@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Schema: each row is {min, max, results}; min/max are inclusive; min: null = 'and below' (first row only), max: null = 'and above' (last row only).",
+    "results has one cell per armorTypes entry: hits with an optional critical letter A-E, e.g. \"0\", \"4\", \"15B\".",
+    "Rows must be ascending and non-overlapping. Gaps are allowed until complete is true; a complete table must cover every total.",
+    "Table names and the five armor columns come from the session brief and must be checked against the rulebook. Lookups into missing rows fail with TABLE_ROW_MISSING; the engine never guesses.",
+    "Rows still TODO: all of them. No row has been verified against the rulebook yet (see CHANGELOG.md, Session 2)."
+  ],
+  "tables": [
+    {
+      "id": "AT-1",
+      "name": "1-Handed Slashing",
+      "armorTypes": [
+        "plate",
+        "chain",
+        "rigid-leather",
+        "soft-leather",
+        "no-armor"
+      ],
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "AT-1",
+        "page": null
+      },
+      "todo": "TODO: transcribe every row (roll ranges and one cell per armor type) from the rulebook, set source.page, then set complete/verified to true.",
+      "rows": []
+    },
+    {
+      "id": "AT-3",
+      "name": "2-Handed",
+      "armorTypes": [
+        "plate",
+        "chain",
+        "rigid-leather",
+        "soft-leather",
+        "no-armor"
+      ],
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "AT-3",
+        "page": null
+      },
+      "todo": "TODO: transcribe every row (roll ranges and one cell per armor type) from the rulebook, set source.page, then set complete/verified to true. The session brief quoted three cells from a web search result (66-70 vs Plate = 4, 66-70 vs 'Rigid Chain' = 3, 86-90 vs Soft Leather = 15B). They were NOT entered: they're unverified, 'Rigid Chain' is not one of this table's armor columns, and the row ranges around them are unknown.",
+      "rows": []
+    },
+    {
+      "id": "AT-5",
+      "name": "Missile",
+      "armorTypes": [
+        "plate",
+        "chain",
+        "rigid-leather",
+        "soft-leather",
+        "no-armor"
+      ],
+      "verified": false,
+      "complete": false,
+      "source": {
+        "book": "Middle-earth Role Playing, 2nd Edition (ICE)",
+        "table": "AT-5",
+        "page": null
+      },
+      "todo": "TODO: transcribe every row (roll ranges and one cell per armor type) from the rulebook, set source.page, then set complete/verified to true.",
+      "rows": []
+    }
+  ]
+}

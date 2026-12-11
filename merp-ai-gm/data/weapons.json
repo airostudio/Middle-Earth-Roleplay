@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Maps each weapon to the attack table it uses and the critical table its criticals are rolled on.",
+    "Entry schema: {id, name, attackTableId, criticalTableId, fumbleMax, fumbleTableId, verified, source}. attackTableId/criticalTableId/fumbleTableId must exist in their table files. fumbleMax: unmodified attack rolls <= this fumble (null with fumbleTableId null until transcribed)."
+  ],
+  "todo": "TODO: transcribe the weapon list (weapon -> attack table, critical type, fumble range, fumble table) from the rulebook.",
+  "weapons": []
+}

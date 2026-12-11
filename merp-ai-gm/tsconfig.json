@@ -8,5 +8,5 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["engine", "gm-controller", "ui", "electron", "*.ts", "*.mts"]
+  "include": ["engine", "gm-controller", "ui", "api", "campaigns", "*.mts"]
 }
